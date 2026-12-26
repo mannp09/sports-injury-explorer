@@ -74,6 +74,7 @@ select {
 
 .credit { margin-top: 24px; font-size: 13px; color: var(--ink-2); }
 .credit p + p { margin-top: 6px; }
+p a, .credit a { text-decoration: underline; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
 
 footer { background: #0b0b0c; border-top: 1px solid rgb(255 255 255 / 0.08); }
 footer .content { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; padding-block: 24px; font-size: 13px; color: var(--ink-2); }

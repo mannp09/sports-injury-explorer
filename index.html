@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Sports Injury Explorer</title>
+  <meta name="description" content="17 lower body injuries on a real leg in 3D. Watch each one happen, run the test a doctor uses, and step through the repair. Every medical line is sourced.">
+  <meta name="theme-color" content="#000000">
+  <meta property="og:title" content="Sports Injury Explorer">
+  <meta property="og:description" content="17 lower body injuries on a real leg in 3D: how they happen, how they are tested, and how they are repaired.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://mannp09.github.io/sports-injury-explorer/">
+  <meta property="og:image" content="https://mannp09.github.io/sports-injury-explorer/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/page.css">
+  <link rel="stylesheet" href="styles/bench.css">
+  <link rel="modulepreload" href="src/main.js">
+  <link rel="modulepreload" href="src/view/app.js">
+  <link rel="modulepreload" href="src/content/injuries.js">
+  <link rel="modulepreload" href="src/content/injuries/knee-ligaments.js">
+  <link rel="modulepreload" href="src/content/injuries/knee-front.js">
+  <link rel="modulepreload" href="src/content/injuries/ankle.js">
+  <link rel="modulepreload" href="src/content/injuries/muscles.js">
+  <link rel="modulepreload" href="src/content/structures.js">
+  <link rel="modulepreload" href="src/core/moments.js">
+  <link rel="modulepreload" href="src/core/story.js">
+  <link rel="modulepreload" href="src/core/pose.js">
+  <link rel="modulepreload" href="src/core/rigid.js">
+  <link rel="modulepreload" href="src/core/layers.js">
+  <link rel="modulepreload" href="src/view/cite.js">
+  <link rel="modulepreload" href="src/content/sources.js">
+  <link rel="modulepreload" href="src/view/download.js">
+  <link rel="modulepreload" href="src/view/dom.js">
+  <link rel="modulepreload" href="src/view/stage.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/theater.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/three.module.min.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/three.core.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/core/swelling.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/studio.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/camera.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/leg.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/core/scan.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/tissue.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/rope.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/core/fibers.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/props.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/core/ray.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/cloth.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/view/scene/kit.js" fetchpriority="low">
+</head>
+<body>
+  <a class="skip" href="#leg">Skip to the leg</a>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="wordmark" href="#top">Sports Injury<span class="name-rest"> Explorer</span></a>
+      <nav aria-label="Sections">
+        <a class="extra" href="#leg">Leg</a>
+        <a href="#accuracy">Accuracy</a>
+        <a href="#sources">Sources</a>
+        <a href="https://github.com/mannp09/sports-injury-explorer">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section id="leg" aria-labelledby="title">
+      <div class="hero">
+        <h1 id="title">Sports Injury Explorer</h1>
+        <p class="lede">See what tears, how it happens, and how it gets fixed.</p>
+      </div>
+
+      <div class="content bench-wrap">
+        <div class="bench" id="bench">
+          <div class="work">
+            <div class="stage" id="stage">
+              <canvas id="canvas" tabindex="0" role="application" aria-label="3D leg. Arrow keys turn it, plus and minus zoom. Use Find A Part to choose a structure."></canvas>
+              <div class="seg tabs" id="tabs" role="group" aria-label="What to look at" hidden></div>
+              <div class="layers">
+                <input id="layers" type="range" min="0" max="3" step="0.01" value="1" aria-label="Layers, from skin to bone" aria-valuetext="Muscle">
+                <div class="layer-names" id="layer-names"></div>
+              </div>
+              <div class="tools" role="group" aria-label="Camera">
+                <button class="round" id="closer" type="button" aria-label="Zoom in" title="Zoom In"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+                <button class="round" id="farther" type="button" aria-label="Zoom out" title="Zoom Out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+                <button class="round" id="recenter" type="button" aria-label="Reset view" title="Reset View"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v4h4"/></svg></button>
+              </div>
+              <div class="loading" id="loading" role="status"><i aria-hidden="true"></i><span>Loading the leg <span id="percent" aria-hidden="true"></span></span></div>
+              <div class="missing" id="missing" role="status" hidden><p><span id="missing-why"></span> Every injury can still be read here, step by step.</p><button class="pill" id="retry" type="button">Try Again</button></div>
+            </div>
+            <div class="tip" id="tip" role="status" hidden>
+              <h3 id="tip-name"></h3>
+              <p id="tip-job"></p>
+              <p class="drawn" id="tip-drawn">Drawn, Not Scanned</p>
+              <button class="pill" id="tip-open" type="button"></button>
+              <button class="close" id="tip-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+            </div>
+            <div class="transport" id="transport" hidden>
+              <button class="round" id="play" type="button" data-state="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/><path class="p-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/><path class="p-again" d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v4h4"/></svg></button>
+              <div class="track">
+                <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Story">
+                <div class="ticks" id="ticks" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card panel" aria-label="Injury">
+            <div class="home" id="home">
+              <h2 id="menu-title" tabindex="-1">Pick An Injury</h2>
+              <p>Or tap the leg to name a part.</p>
+              <div id="groups"></div>
+              <div class="find"><select id="find" aria-label="Find a part"></select></div>
+            </div>
+            <div id="open" hidden>
+              <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>All Injuries</button>
+              <h2 id="name" tabindex="-1"></h2>
+              <p class="full" id="full"></p>
+              <p class="line" id="line"></p>
+              <div class="control" id="control">
+                <span id="control-name"></span>
+                <div class="seg" id="grades" role="group" aria-labelledby="control-name"></div>
+              </div>
+              <div class="told">
+                <h3 id="panel-title" tabindex="-1"></h3>
+                <p id="grade-text" aria-live="polite"></p>
+                <ol class="steps" id="steps"></ol>
+                <button class="cta watch" id="watch" type="button">Watch It Happen</button>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <p class="note">For learning, not medical advice. If you are hurt, see a doctor.</p>
+      </div>
+    </section>
+
+    <section class="page" id="facts" aria-labelledby="facts-title" hidden>
+      <div class="head"><h2 id="facts-title"></h2></div>
+      <div class="content"><div class="facts-grid" id="fact-cards"></div></div>
+    </section>
+
+    <section class="tile" id="accuracy" aria-labelledby="accuracy-title">
+      <div class="head">
+        <h2 id="accuracy-title">Scanned, Drawn, Illustrated</h2>
+        <p class="lede">What is real here, and what is not.</p>
+      </div>
+      <div class="content four">
+        <article class="card"><h3>Scanned</h3><p>The knee is the <a href="https://www.openanatomy.org/atlas-pages/atlas-spl-knee.html">SPL Knee Atlas</a>, an MRI of one person. The rest is <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, another person, so the knee was sized to fit. Both were changed for this page.</p></article>
+        <article class="card"><h3>Drawn</h3><p>The ankle ligaments and the MPFL are in neither scan. They are bands drawn between published attachment points, and so is the lower half of the MCL. Tap one and it says so. <span class="refs" id="drawn-refs"></span></p></article>
+        <article class="card"><h3>Illustrated</h3><p>Where a study gives an angle, the leg uses it. The other angles, the look of each tear, and the amount of swelling and looseness are for teaching.</p></article>
+        <article class="card"><h3>Sourced</h3><p>Every medical line has a number that leads to its source. Where only the summary of a paper was read, the list says so. No clinician has reviewed this page.</p></article>
+      </div>
+      <div class="content credit">
+        <p>Knee: SPL Knee Atlas by Jen Richolt, Marianna Jakab and Ron Kikinis, Surgical Planning Laboratory, Brigham and Women’s Hospital, under the <a href="data/LICENSE.txt">3D Slicer License</a>. Modified.</p>
+        <p>Leg: BodyParts3D, © The Database Center for Life Science licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC Attribution 4.0 International</a>. Modified.</p>
+      </div>
+    </section>
+
+    <section class="page" id="sources" aria-labelledby="sources-title">
+      <div class="head">
+        <h2 id="sources-title"><span id="source-count"></span> Sources</h2>
+      </div>
+      <div class="content"><ol class="sources short" id="source-list"></ol><button class="pill all" id="all-sources" type="button">Show All</button></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="content">
+      <p>Made by <a href="https://mannp.com">Mann Patel</a></p>
+      <p><a href="data/LICENSE.txt">Scan Licenses</a></p>
+      <p><a href="https://github.com/mannp09/sports-injury-explorer">Source on GitHub</a></p>
+    </div>
+  </footer>
+  <noscript><p class="noscript">This page needs JavaScript to draw the leg.</p></noscript>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

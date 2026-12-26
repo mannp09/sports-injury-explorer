@@ -1,0 +1,13 @@
+{
+  "name": "sports-injury-explorer",
+  "version": "1.0.0",
+  "description": "17 lower body sports injuries on a real leg in 3D: how each one happens, how it is tested, and how it is repaired, with a source for every medical line.",
+  "type": "module",
+  "private": true,
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "Mann Patel (https://mannp.com)",
+  "scripts": {
+    "test": "node --test",
+    "start": "npx --yes serve ."
+  }
+}

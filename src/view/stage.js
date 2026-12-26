@@ -14,7 +14,12 @@ export async function makeStage({ scan, onTap, onFrame, calm }) {
   let ratio = Math.min(devicePixelRatio, innerWidth < 735 ? 2 : 1.75);
   const fit = () => {
     const { width, height } = box.getBoundingClientRect();
-    if (width) theater.resize(width, height, ratio, { x: 0, y: 0.05 }, 1);
+    if (!width) return;
+    // The buttons down each side keep off the subject: it is framed in the room between them.
+    const names = $('layer-names').getBoundingClientRect();
+    if (names.height < names.width) return theater.resize(width, height, ratio, { x: 0, y: 0.05 }, 1);
+    const [left, right] = [names.right - box.getBoundingClientRect().left, 52];
+    theater.resize(width, height, ratio, { x: (left - right) / 2 / width, y: 0 }, (width - left - right) / width);
   };
   new ResizeObserver(fit).observe(box);
   fit();

@@ -1,3 +1,5 @@
+import { CLOT, COMPARTMENT, INFECTION } from '../urgent.js';
+
 export const HAMSTRING = {
   id: 'hamstring', name: 'Hamstring Strain', full: 'Biceps Femoris', group: 'Muscle And Shin', part: 'bicepsFemoris',
   line: ['One or more of the three muscles at the back of the thigh, overstretched.', 'hamstring'],
@@ -39,6 +41,7 @@ export const HAMSTRING = {
     recovery: ['10 days to 3 weeks for a mild strain, and up to 6 months for a severe one.', 'thigh'],
     surgery: ['Uncommon. Mostly for a tendon pulled off the bone, with about 6 months of rehab for the upper end.', 'hamstring'],
     prevent: ['Programs with the Nordic exercise cut hamstring injuries by up to 51%.', 'vandyk2019'],
+    urgent: INFECTION,
     court: ['NBA players missed 5.5 games on average, and 16% hurt the same leg again within 3 months.', 'luxenburg2026'],
   },
 };
@@ -83,6 +86,7 @@ export const QUAD = {
     recovery: ['10 days to 3 weeks for a mild strain, and up to 6 months for a severe one.', 'thigh'],
     surgery: ['Uncommon. For full tears and pulled-off tendons in high-level athletes.', 'mullen2026'],
     prevent: ['Warm up, cool down, and keep the front and back of the thigh in balance.', 'thigh'],
+    urgent: [COMPARTMENT, INFECTION],
     court: ['Most quad injuries in the NBA cost fewer than 10 games. Bruises were even more common than strains.', 'parmar2026'],
   },
 };
@@ -129,7 +133,7 @@ export const CALF = {
     surgery: ['Rare, and mostly for isolated grade 3 tears of the inner head.', 'hauer2026'],
     prevent: ['Do not rush it. In one NBA study, an earlier calf strain was linked to 2.5 times the odds of an Achilles rupture.', 'elsabbagh2026'],
     court: ['Of players who had both, 85.7% had them on the same side, about 2 years apart.', 'elsabbagh2026'],
-    urgent: ['A blood clot can feel like a calf strain. If the calf is painful and swollen without a clear injury, see a doctor right away: a clot can travel to the lungs.', 'lewis2020', 'dvt'],
+    urgent: [...CLOT, COMPARTMENT, INFECTION],
   },
 };
 
@@ -153,7 +157,7 @@ export const SHIN = {
     held: 'femur', start: { pose: { knee: 20 } },
     steps: [
       { title: 'How Long Is The Sore Part?', say: ['Shin splints hurt when pressed over a stretch of at least 5 cm along the inner edge.', 'moen2009'], state: { sore: 1, point: 1, peel: 1 }, view: { at: 'shin', turn: -48, tilt: 2, size: 34 }, seconds: 3.6 },
-      { title: 'If It Does Not Settle', say: ['An MRI or a bone scan will often show a stress fracture.', 'shin'], state: { point: 0, xray: 1, peel: 1 }, view: { at: 'shin', turn: -56, tilt: 2, size: 26 }, seconds: 3.2 },
+      { title: 'If It Does Not Settle', say: ['One sharp spot suggests a stress fracture. X-ray comes first; MRI is the more specific scan.', 'patel2011'], state: { point: 0, xray: 1, peel: 1 }, view: { at: 'shin', turn: -56, tilt: 2, size: 26 }, seconds: 3.2 },
     ],
   }) },
   repair: {
@@ -172,6 +176,7 @@ export const SHIN = {
     recovery: ['Several weeks of rest, then at least 2 weeks without pain before running again.', 'shin'],
     surgery: ['Not among the standard treatments. It usually goes away with rest and simple care.', 'shin'],
     prevent: ['Raise training slowly and wear shoes that fit and cushion.', 'shin'],
+    urgent: [COMPARTMENT, ['Pain or cramping that comes with exercise and stops with rest can be the chronic kind.', 'compartment']],
     court: ['Reported in 4 to 35% of athletes and military recruits, depending on the study.', 'moen2009'],
   },
 };

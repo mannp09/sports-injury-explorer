@@ -25,6 +25,7 @@
   <link rel="modulepreload" href="src/content/injuries/knee-front.js">
   <link rel="modulepreload" href="src/content/injuries/ankle.js">
   <link rel="modulepreload" href="src/content/injuries/muscles.js">
+  <link rel="modulepreload" href="src/content/urgent.js">
   <link rel="modulepreload" href="src/content/structures.js">
   <link rel="modulepreload" href="src/core/moments.js">
   <link rel="modulepreload" href="src/core/story.js">
@@ -68,6 +69,17 @@
   </header>
 
   <main id="top">
+    <div class="bar" id="bar" hidden>
+      <div class="bar-inner">
+        <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span>All Injuries</span></button>
+        <div class="pick">
+          <select id="switch" aria-label="Switch injury"></select>
+          <h2 id="name" tabindex="-1"></h2>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </div>
+        <a class="pill" href="#facts">Facts</a>
+      </div>
+    </div>
     <section id="leg" aria-labelledby="title">
       <div class="hero">
         <h1 id="title">Sports Injury Explorer</h1>
@@ -79,8 +91,7 @@
           <div class="work">
             <div class="stage" id="stage">
               <canvas id="canvas" tabindex="0" role="application" aria-label="3D leg. Arrow keys turn it, plus and minus zoom. Use Find A Part to choose a structure."></canvas>
-              <div class="seg tabs" id="tabs" role="group" aria-label="What to look at" hidden></div>
-              <div class="layers">
+              <div class="layers" role="group" aria-label="Layers">
                 <input id="layers" type="range" min="0" max="3" step="0.01" value="1" aria-label="Layers, from skin to bone" aria-valuetext="Muscle">
                 <div class="layer-names" id="layer-names"></div>
               </div>
@@ -99,13 +110,6 @@
               <button class="pill" id="tip-open" type="button"></button>
               <button class="close" id="tip-close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
             </div>
-            <div class="transport" id="transport" hidden>
-              <button class="round" id="play" type="button" data-state="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/><path class="p-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/><path class="p-again" d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v4h4"/></svg></button>
-              <div class="track">
-                <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Story">
-                <div class="ticks" id="ticks" aria-hidden="true"></div>
-              </div>
-            </div>
           </div>
 
           <aside class="card panel" aria-label="Injury">
@@ -116,20 +120,33 @@
               <div class="find"><select id="find" aria-label="Find a part"></select></div>
             </div>
             <div id="open" hidden>
-              <button class="back" id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg>All Injuries</button>
-              <h2 id="name" tabindex="-1"></h2>
-              <p class="full" id="full"></p>
-              <p class="line" id="line"></p>
+              <div class="seg tabs" id="tabs" role="group" aria-label="What to look at"></div>
+              <div class="text">
+                <div class="about" id="about">
+                  <div class="full"><p id="full"></p><a class="help" id="help" href="#urgent"><span><i>When To </i>Get Help</span></a></div>
+                  <p id="line"></p>
+                </div>
+                <h3 id="panel-title" tabindex="-1"></h3>
+                <p id="grade-text" aria-live="polite"></p>
+                <div class="caption" id="caption">
+                  <div id="said" aria-live="polite"></div>
+                </div>
+              </div>
+              <div class="transport" id="transport" role="group" aria-label="Player" hidden>
+                <button class="round" id="before" type="button" aria-label="Previous step" title="Previous Step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6.5v11L9.5 12zM6.5 6v12"/></svg></button>
+                <button class="round" id="play" type="button" data-state="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p-play" d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l11-6.8a.8.8 0 0 0 0-1.4l-11-6.8A.8.8 0 0 0 8 5.2z"/><path class="p-pause" d="M7 5h3.4v14H7zM13.6 5H17v14h-3.4z"/><path class="p-again" d="M5.5 12a6.5 6.5 0 1 0 2-4.7M5 4.5v4h4"/></svg></button>
+                <button class="round" id="after" type="button" aria-label="Next step" title="Next Step"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6.5v11l8.5-5.5zM17.5 6v12"/></svg></button>
+                <div class="track">
+                  <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Story">
+                  <div class="ticks" id="ticks" aria-hidden="true"></div>
+                </div>
+              </div>
               <div class="control" id="control">
                 <span id="control-name"></span>
                 <div class="seg" id="grades" role="group" aria-labelledby="control-name"></div>
               </div>
-              <div class="told">
-                <h3 id="panel-title" tabindex="-1"></h3>
-                <p id="grade-text" aria-live="polite"></p>
-                <ol class="steps" id="steps"></ol>
-                <button class="cta watch" id="watch" type="button">Watch It Happen</button>
-              </div>
+              <button class="cta watch" id="watch" type="button">Watch It Happen</button>
+              <ol class="steps" id="steps"></ol>
             </div>
           </aside>
         </div>
@@ -139,7 +156,13 @@
 
     <section class="page" id="facts" aria-labelledby="facts-title" hidden>
       <div class="head"><h2 id="facts-title"></h2></div>
-      <div class="content"><div class="facts-grid" id="fact-cards"></div></div>
+      <div class="content">
+        <article class="card urgent" id="urgent" aria-labelledby="urgent-title" hidden>
+          <h3 id="urgent-title" tabindex="-1">When To Get Help</h3>
+          <div class="points" id="urgent-lines"></div>
+        </article>
+        <div class="facts-grid" id="fact-cards"></div>
+      </div>
     </section>
 
     <section class="tile" id="accuracy" aria-labelledby="accuracy-title">

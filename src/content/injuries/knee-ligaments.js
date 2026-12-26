@@ -1,6 +1,8 @@
 // Text is ['sentence', ...source ids]. Poses are degrees and centimeters, and
 // follow the sources where they give a number. The rest is illustration.
 
+import { CLOT, INFECTION, KNEE_XRAY, OUT_OF_PLACE } from '../urgent.js';
+
 const GRADES = (id) => [
   { name: '1', title: 'Stretched', say: ['Mildly damaged. It still holds the knee steady.', id], torn: 0.07, loose: 0.12, swell: 0.3 },
   { name: '2', title: 'Partly Torn', say: ['Stretched until it is loose. Often called a partial tear.', id], torn: 0.5, loose: 0.5, swell: 0.6 },
@@ -19,14 +21,17 @@ export const ACL = {
       { title: 'Coming Down On One Leg', say: ['In 10 filmed injuries in women’s handball and basketball, the knee was bent only about 23° at contact.', 'koga2010'], pose: { hip: 30, knee: 23, ankle: 4, lift: 0 }, view: { at: 'knee', turn: 28, tilt: 3, size: 92 }, seconds: 2.6 },
       { title: 'The Knee Caves In', say: ['In the next 40 milliseconds it bends 24° more, angles 12° inward, and the shin turns in 8°.', 'koga2010'], pose: { hip: 44, knee: 47, valgus: 12, invert: 7, shinTurn: 8, ankle: 14 }, state: { load: 1 }, view: { at: 'knee', turn: 6, tilt: 4, size: 44 }, seconds: 3.2 },
       { title: g.torn === 1 ? 'The ACL Gives' : 'The ACL Overloads', say: ['The ligament most likely goes about 40 milliseconds after contact. The shin then swings outward 17°.', 'koga2010'], pose: { shinTurn: -9, shinForward: 0.9 * g.loose }, state: { torn: g.torn, load: 0.4 }, view: { at: 'knee', turn: 10, tilt: 2, size: 14 }, seconds: 3.4 },
-      { title: 'The Knee Swells', say: ['Often a pop, then the knee gives out. It swells within 24 hours.', 'acl'], pose: { hip: 12, knee: 18, valgus: 2, invert: 0, shinTurn: 0, shinForward: 0.35 * g.loose, ankle: 4 }, state: { swell: g.swell, load: 0 }, view: { at: 'knee', turn: 26, tilt: 4, size: 26 }, seconds: 3 },
+      { title: 'The Knee Swells', say: ['Often a pop, then the knee gives out. It often swells within 2 hours.', 'acl', 'calmbach2003'], pose: { hip: 12, knee: 18, valgus: 2, invert: 0, shinTurn: 0, shinForward: 0.35 * g.loose, ankle: 4 }, state: { swell: g.swell, load: 0 }, view: { at: 'knee', turn: 26, tilt: 4, size: 26 }, seconds: 3 },
     ],
   }),
-  test: { name: 'Lachman Test', exam: (loose) => ({
+  test: { name: 'Lachman And Pivot Shift', exam: (loose) => ({
     held: 'femur', start: { pose: { knee: 24 } },
     steps: [
       { title: 'Hold The Thigh, Pull The Shin', say: ['The knee is slightly bent and the shin is pulled forward. The ACL takes 63 to 77% of that pull.', 'ball2020'], pose: { knee: 24 }, sway: { key: 'shinForward', by: 0.22 + 1.05 * loose, times: 3 }, state: { load: 0.5 }, view: { at: 'knee', turn: 72, tilt: 3, size: 21 }, seconds: 5.4 },
-      { title: 'How Good Is It?', say: ['It finds 85% of ACL tears and clears 94% of knees without one.', 'benjaminse2006'], sway: { key: 'shinForward', by: 0.22 + 1.05 * loose, times: 2 }, seconds: 3.6 },
+      { title: 'How Good Is It?', say: ['Taught as the most sensitive hands-on test for an ACL tear. Pooled studies found 81 to 85% of tears. MRI gives the best view.', 'benjaminse2006', 'sokal2022', 'acl'], sway: { key: 'shinForward', by: 0.22 + 1.05 * loose, times: 2 }, seconds: 3.8 },
+      // The turned-in shin starts out slipped forward, and drops back into place as the knee bends.
+      { title: 'The Pivot Shift', say: ['The pivot shift, a slip of the shin as the turned-in knee bends, is the most specific test.', 'benjaminse2006', 'sokal2022', 'bunt2018'], pose: { knee: 4, shinTurn: 8, valgus: 4, shinForward: 0.9 * loose }, sway: [{ key: 'knee', by: 42, times: 2 }, { key: 'shinForward', by: -0.9 * loose, times: 2 }], state: { load: 0.4 }, view: { at: 'knee', turn: 60, tilt: 3, size: 30 }, seconds: 5.2 },
+      { title: 'Is It Broken?', say: KNEE_XRAY, pose: { knee: 24, shinTurn: 0, valgus: 0, shinForward: 0 }, state: { load: 0 }, view: { at: 'knee', turn: 40, tilt: 3, size: 34 }, seconds: 4.4 },
     ],
   }) },
   repair: {
@@ -49,11 +54,16 @@ export const ACL = {
     }),
   },
   facts: {
-    feels: ['A pop, swelling within a day, and a knee that gives out.', 'acl'],
+    feels: ['A pop, fast swelling, and a knee that gives out.', 'acl', 'calmbach2003'],
     recovery: ['6 to 12 months to full sport after surgery. A partial tear needs at least 3 months of rehab.', 'aclrx'],
     surgery: ['Advised for pivoting sports and combined injuries. A stable partial tear, or a life without pivoting, can do well without it.', 'aclrx'],
     prevent: ['Training programs cut all ACL injuries by half, and noncontact ones in female athletes by two thirds.', 'webster2018'],
     court: ['After surgery, 65% got back to their old level and 55% to competition.', 'ardern2014'],
+    also: [
+      ['In new ACL tears, the lateral meniscus is hurt more often; in old ones, the medial.', 'feroe2024'],
+      ['The classic unhappy triad is ACL, MCL and medial meniscus. In athletes, the lateral meniscus is torn more often.', 'shelbourne1991'],
+    ],
+    urgent: [OUT_OF_PLACE, ...CLOT, INFECTION],
     more: ['In 39 basketball videos, only 11 players were touched at the moment of injury. Half of the women had been pushed or hit just before.', 'krosshaug2007'],
   },
 };
@@ -70,14 +80,14 @@ export const PCL = {
   happens: (g) => ({
     held: 'femur', start: { pose: { knee: 62 } },
     steps: [
-      { title: 'A Fall On A Bent Knee', say: ['It takes a powerful blow to the front of a bent knee, such as a hard fall.', 'pcl'], pose: { knee: 88 }, view: { at: 'knee', turn: 74, tilt: 2, size: 52 }, seconds: 2.6 },
+      { title: 'A Fall On A Bent Knee', say: ['It takes a powerful blow to the front of a bent knee, such as a hard fall. Or a dashboard in a car crash.', 'pcl'], pose: { knee: 88 }, view: { at: 'knee', turn: 74, tilt: 2, size: 52 }, seconds: 2.6 },
       { title: 'The Shin Is Driven Back', say: ['The PCL is what keeps the shin from moving backward under the thigh.', 'pcl'], pose: { shinForward: -0.5 }, state: { load: 1, hit: 1 }, view: { at: 'knee', turn: 96, tilt: 0, size: 30 }, seconds: 2.8 },
       { title: g.torn === 1 ? 'The PCL Gives' : 'The PCL Overloads', say: ['It is stronger than the ACL and hurt far less often.', 'pcl'], pose: { shinForward: -0.35 - 0.95 * g.loose }, state: { torn: g.torn, load: 0.4, hit: 0, see: 1 }, view: { at: 'notch', turn: 104, tilt: 10, size: 12 }, seconds: 3.2 },
       { title: 'Steady, Quick Swelling', say: ['Swelling makes the knee stiff and may cause a limp.', 'pcl'], pose: { knee: 24, shinForward: -0.3 * g.loose }, state: { swell: g.swell, load: 0, see: 0 }, view: { at: 'knee', turn: 40, tilt: 4, size: 28 }, seconds: 2.8 },
     ],
   }),
   test: { name: 'Sag Sign And Posterior Drawer', exam: (loose) => ({
-    held: 'femur', start: { pose: { knee: 88 }, state: { see: 1 } },
+    held: 'femur', start: { pose: { knee: 88, lean: -135 }, state: { see: 1 } },
     steps: [
       { title: 'Look From The Side', say: ['With the knee bent, a shin without its PCL can sag backward.', 'pcl'], pose: { knee: 90, shinForward: -0.75 * loose }, view: { at: 'knee', turn: 88, tilt: 2, size: 24 }, seconds: 3.4 },
       { title: 'Push The Shin Back', say: ['The posterior drawer test is very sensitive and specific, more so alongside the sag sign.', 'malanga2003'], sway: { key: 'shinForward', by: -0.2 - 0.6 * loose, times: 3 }, state: { load: 0.4 }, seconds: 5 },
@@ -99,6 +109,7 @@ export const PCL = {
     recovery: ['After surgery, full recovery typically takes 6 to 12 months.', 'pcl'],
     surgery: ['An isolated tear may heal quite well without it. Combined injuries or lasting instability are the usual reasons to operate.', 'pcl'],
     prevent: ['In young handball players, a warm-up that trains landing, cutting and balance cut all knee and ankle injuries by about half.', 'olsen2005'],
+    urgent: [OUT_OF_PLACE, INFECTION],
     court: ['Isolated tears treated without surgery show excellent outcomes and return to play.', 'kew2022'],
   },
 };
@@ -120,7 +131,7 @@ export const MCL = {
   test: { name: 'Valgus Stress', exam: (loose) => ({
     held: 'femur', start: { pose: { knee: 20 } },
     steps: [
-      { title: 'Press The Knee Inward', say: ['Force is applied to the side of the knee to see whether the inner side opens.', 'collateral'], pose: { knee: 22 }, sway: { key: 'valgus', by: 1.6 + 9 * loose, times: 3 }, state: { load: 0.5 }, view: { at: 'knee', turn: -12, tilt: 2, size: 30 }, seconds: 5.4 },
+      { title: 'Press The Knee Inward', say: ['Force is applied to the side of the knee to see whether the inner side opens. It is tested at 30° and fully straight.', 'collateral', 'calmbach2003'], pose: { knee: 22 }, sway: { key: 'valgus', by: 1.6 + 9 * loose, times: 3 }, state: { load: 0.5 }, view: { at: 'knee', turn: -12, tilt: 2, size: 30 }, seconds: 5.4 },
       { title: 'Who Is Holding?', say: ['The superficial MCL resists 40 to 54% of this push at every bend from 0 to 90°.', 'ball2020'], sway: { key: 'valgus', by: 1.6 + 9 * loose, times: 2 }, view: { at: 'knee', turn: -44, tilt: 2, size: 20 }, seconds: 3.6 },
     ],
   }) },
@@ -161,8 +172,8 @@ export const LCL = {
   test: { name: 'Varus Stress', exam: (loose) => ({
     held: 'femur', start: { pose: { knee: 20 } },
     steps: [
-      { title: 'Press The Knee Outward', say: ['Force is applied to the side of the knee to see whether the outer side opens.', 'collateral'], pose: { knee: 22 }, sway: { key: 'valgus', by: -1.4 - 8 * loose, times: 3 }, state: { load: 0.5 }, view: { at: 'knee', turn: 16, tilt: 2, size: 30 }, seconds: 5.4 },
-      { title: 'Who Is Holding?', say: ['The LCL is the main restraint to this motion. With it cut, the knee opens more at every bend tested.', 'liu2014'], sway: { key: 'valgus', by: -1.4 - 8 * loose, times: 2 }, view: { at: 'knee', turn: 58, tilt: 2, size: 20 }, seconds: 3.6 },
+      { title: 'Press The Knee Outward', say: ['Force is applied to the side of the knee to see whether the outer side opens. It is tested at 30° and fully straight.', 'collateral', 'calmbach2003'], pose: { knee: 22 }, sway: { key: 'valgus', by: -1.4 - 8 * loose, times: 3 }, state: { load: 0.5 }, view: { at: 'knee', turn: 16, tilt: 2, size: 30 }, seconds: 5.4 },
+      { title: 'Who Is Holding?', say: ['The LCL is the main restraint to this motion. With it cut, the knee opens more at every bend tested. Opening when straight points to a torn cruciate too.', 'liu2014', 'calmbach2003'], sway: { key: 'valgus', by: -1.4 - 8 * loose, times: 2 }, view: { at: 'knee', turn: 58, tilt: 2, size: 20 }, seconds: 3.6 },
     ],
   }) },
   repair: {
@@ -181,6 +192,8 @@ export const LCL = {
     recovery: ['Nine NFL players had isolated grade 3 tears. The 5 without surgery missed 2 weeks on average, though one was out for the season. The 4 with it missed 14.5.', 'bushnell2010'],
     surgery: ['Used when the ligament is pulled off the bone, or other injuries come with it. Experts agree that a complete tear of the corner behind it should be rebuilt.', 'collateral', 'laprade2025'],
     prevent: ['A knee brace during sport may be suggested afterward to prevent another injury.', 'collateral'],
+    also: ['The common peroneal nerve wraps around the top of the fibula. Injury causes foot drop.', 'baima2008'],
+    urgent: [OUT_OF_PLACE, INFECTION],
     court: ['A high-grade tear of the LCL alone is rare. Most come with damage to the corner behind it.', 'bushnell2010'],
   },
 };

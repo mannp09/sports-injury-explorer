@@ -1,6 +1,6 @@
 // State and buttons. The page has one injury open, or none.
 
-import { GROUPS, INJURIES } from '../content/injuries.js';
+import { GROUPS, INJURIES, linesOf } from '../content/injuries.js';
 import { LAYERS, STRUCTURES } from '../content/structures.js';
 import { TABS, WHOLE_LEG, clipFor, compares, moment, still } from '../core/moments.js';
 import { length, marksOf } from '../core/story.js';
@@ -11,6 +11,8 @@ import { $, make } from './dom.js';
 
 const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => calmQuery.matches;
+/** Phones, tablets held upright and phones on their side: everything for an injury fits one screen. */
+const small = matchMedia('(max-width: 1000px), (max-height: 500px)');
 const byId = (id) => INJURIES.find((injury) => injury.id === id);
 
 const app = { injury: null, tab: 'injury', grade: 0, option: undefined, healthy: false, clip: null, at: 0, playing: false, step: -1, level: 1, own: false, part: null };
@@ -67,7 +69,7 @@ async function load() {
   flat = false;
   $('missing').hidden = true;
   $('loading').hidden = false;
-  $('stage').classList.remove('flat');
+  document.documentElement.classList.remove('flat');
   try {
     if (!document.createElement('canvas').getContext('webgl2')) throw Object.assign(new Error('No WebGL'), { fixed: true });
     const scan = download((share) => { $('percent').textContent = `${Math.round(share * 100)}%`; });
@@ -81,7 +83,7 @@ async function load() {
     $('missing').hidden = false;
     $('missing-why').textContent = error.fixed ? 'This browser cannot draw the 3D leg.' : 'The leg did not load.';
     $('retry').hidden = Boolean(error.fixed);
-    $('stage').classList.add('flat');
+    document.documentElement.classList.add('flat');
     console.warn('The 3D view could not start.', error.message);
     draw();
   }
@@ -150,6 +152,11 @@ function menu() {
     const list = make('div', { className: 'pills' }, ...INJURIES.filter((i) => i.group === name).map((injury) => button(injury.name, { className: 'pill' }, () => visit(injury))));
     return make('div', { className: 'group' }, make('h3', {}, name), list);
   }));
+  $('switch').replaceChildren(...GROUPS.map((name) => {
+    const group = make('optgroup', { label: name });
+    group.append(...INJURIES.filter((i) => i.group === name).map((injury) => new Option(injury.name, injury.id)));
+    return group;
+  }));
   const kinds = { Bones: [], Ligaments: [], Muscles: [] };
   const seen = new Set();
   for (const [id, { name }] of Object.entries(STRUCTURES)) {
@@ -199,9 +206,10 @@ function show(tab) {
   face();
 }
 
-/** On a narrow screen the leg sits above the list, so bring it back into view. */
+/** Back to the leg, wherever on the page the choice was made. */
 function face() {
-  if (innerWidth <= 1000) $('bench').scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' });
+  if (app.injury) scrollTo({ top: 0, behavior: 'instant' });
+  else if (small.matches) $('bench').scrollIntoView({ behavior: calm() ? 'instant' : 'smooth', block: 'start' });
 }
 
 function go(tab, now = false, pace = 0.8) {
@@ -286,12 +294,13 @@ function draw() {
   $('home').hidden = Boolean(injury);
   $('open').hidden = !injury;
   $('facts').hidden = !injury;
-  $('tabs').hidden = !injury;
-  Object.assign($('bench').dataset, { open: injury ? 'yes' : 'no', tab: tab === 'injury' ? 'still' : 'story' });
+  $('bar').hidden = !injury;
+  Object.assign(document.documentElement.dataset, { open: injury ? 'yes' : 'no', tab: tab === 'injury' ? 'still' : 'story' });
   $('transport').hidden = !app.clip || flat;
   $('canvas').setAttribute('aria-label', `3D leg. Arrow keys turn it, plus and minus zoom.${injury ? '' : ' Use Find A Part to choose a structure.'}`);
   if (!injury) return;
   $('name').textContent = injury.name;
+  $('switch').value = injury.id;
   $('full').textContent = injury.full;
   $('line').replaceChildren(...say(injury.line).childNodes);
   segment($('tabs'), TABS, tab, show);
@@ -315,9 +324,11 @@ function draw() {
   const title = { injury: g.title, happens: 'How It Happens', test: injury.test.name, repair: injury.repair.title }[tab];
   $('panel-title').textContent = title;
   $('grade-text').replaceChildren(...(tab === 'injury' ? say(g.say).childNodes : []));
-  $('grade-text').hidden = tab !== 'injury';
-  $('steps').hidden = tab === 'injury';
-  $('watch').hidden = tab !== 'injury';
+  for (const id of ['about', 'grade-text', 'watch']) $(id).hidden = tab !== 'injury';
+  $('help').hidden = tab !== 'injury' || !injury.facts.urgent;
+  for (const id of ['steps', 'caption']) $(id).hidden = tab === 'injury';
+  // Every step takes the room of the longest one, so the buttons under it stay put.
+  $('caption').replaceChildren($('said'), ...(app.clip && !flat ? app.clip.steps.map((step, i) => { const copy = make('div', { className: 'room' }, ...told(step, i)); copy.setAttribute('aria-hidden', 'true'); return copy; }) : []));
   steps();
   facts();
   scrub();
@@ -341,14 +352,20 @@ function again() {
   draw();
 }
 
+const told = (step, i) => [make('p', { className: 'step-name' }, make('span', { className: 'dot' }, String(i + 1)), ' ', step.title), say(step.say)];
+
 function steps() {
   if (!app.clip) return $('steps').replaceChildren();
-  refill($('steps'), app.clip.steps.map((step, i) => {
+  const last = app.clip.steps.length - 1;
+  const step = app.clip.steps[app.step];
+  $('said').replaceChildren(...(step && !flat ? told(step, app.step) : []));
+  $('after').setAttribute('aria-disabled', String(app.step >= last));
+  refill($('steps'), app.clip.steps.map((each, i) => {
     const node = button('', { className: 'step' }, () => jumpTo(i));
-    node.append(make('span', { className: 'dot' }, String(i + 1)), make('span', {}, step.title));
+    node.append(make('span', { className: 'dot' }, String(i + 1)), make('span', {}, each.title));
     const item = make('li', { className: i === app.step ? 'now' : '' }, node);
     if (i === app.step && !flat) node.setAttribute('aria-current', 'step');
-    if (i === app.step || flat) item.append(say(step.say));
+    if (flat) item.append(say(each.say));
     return item;
   }));
   $('ticks').replaceChildren(...marksOf(app.clip).slice(0, -1).map((at) => {
@@ -358,13 +375,15 @@ function steps() {
   }));
 }
 
-const FACTS = [['urgent', 'Get Help Right Away'], ['feels', 'What It Feels Like'], ['recovery', 'Recovery'], ['surgery', 'When Surgery Is Used'], ['prevent', 'Prevention'], ['risk', 'What Raises The Risk'], ['court', 'On The Court']];
+const FACTS = [['feels', 'What It Feels Like'], ['recovery', 'Recovery'], ['surgery', 'When Surgery Is Used'], ['prevent', 'Prevention'], ['also', 'What Else Gets Hurt'], ['risk', 'What Raises The Risk'], ['court', 'On The Court']];
 function facts() {
   const { injury } = app;
   $('facts-title').textContent = `${injury.name} In Short`;
   const told = FACTS.filter(([key]) => injury.facts[key]);
   $('fact-cards').classList.toggle('even', told.length % 2 === 0);
-  $('fact-cards').replaceChildren(...told.map(([key, name]) => make('article', { className: `card${key === 'urgent' ? ' urgent' : ''}` }, make('h3', {}, injury.titles?.[key] ?? name), say(injury.facts[key]), ...(key === 'court' && injury.facts.more ? [say(injury.facts.more)] : []))));
+  $('fact-cards').replaceChildren(...told.map(([key, name]) => make('article', { className: 'card' }, make('h3', {}, injury.titles?.[key] ?? name), ...linesOf(injury.facts[key]).map((line) => say(line)), ...(key === 'court' && injury.facts.more ? [say(injury.facts.more)] : []))));
+  $('urgent').hidden = !injury.facts.urgent;
+  $('urgent-lines').replaceChildren(...(injury.facts.urgent ? linesOf(injury.facts.urgent) : []).map((line) => say(line)));
 }
 
 function scrub() {
@@ -429,11 +448,15 @@ let dragging = false;
 function layerName(level) {
   const name = LAYERS[Math.round(level)];
   $('layers').setAttribute('aria-valuetext', name);
-  for (const node of $('layer-names').children) node.classList.toggle('on', node.textContent === name);
+  for (const node of $('layer-names').children) node.setAttribute('aria-pressed', String(node.textContent === name));
 }
 
 function controls() {
   $('layer-names').replaceChildren(...LAYERS.map((name, i) => button(name, { tabIndex: -1 }, () => slide(i))));
+  // Where there is no room for the slider, its names are the buttons.
+  const reach = () => { for (const node of $('layer-names').children) node.tabIndex = small.matches ? 0 : -1; };
+  small.addEventListener('change', reach);
+  reach();
   const slide = (level) => {
     app.level = level;
     app.own = true;
@@ -451,7 +474,9 @@ function controls() {
     slide(Math.min(3, Math.max(0, Math.round(Number($('layers').value)) + by)));
   });
   $('find').addEventListener('change', (e) => find(e.target.value));
-  $('back').addEventListener('click', () => { home(); $('menu-title').focus({ preventScroll: true }); });
+  $('back').addEventListener('click', () => { home(); scrollTo({ top: 0, behavior: 'instant' }); $('menu-title').focus({ preventScroll: true }); });
+  // The same view of another injury. The page stays where it is, so the facts can be compared too.
+  $('switch').addEventListener('change', (e) => { open(byId(e.target.value), app.tab); link(true); });
   $('watch').addEventListener('click', () => { show('happens'); $('panel-title').focus({ preventScroll: true }); });
   $('retry').addEventListener('click', async () => {
     if (stageCode) return load();
@@ -462,11 +487,14 @@ function controls() {
   });
   $('play').addEventListener('click', togglePlay);
   $('scrub').addEventListener('input', (e) => jump(Number(e.target.value) / 1000));
+  const turnTo = (by) => jumpTo(Math.min(app.clip.steps.length - 1, Math.max(0, app.step + by)));
+  $('before').addEventListener('click', () => turnTo(-1));
+  $('after').addEventListener('click', () => { if (app.step < app.clip.steps.length - 1) turnTo(1); });
   $('scrub').addEventListener('keydown', (e) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
     if (!by) return;
     e.preventDefault();
-    jumpTo(Math.min(app.clip.steps.length - 1, Math.max(0, app.step + by)));
+    turnTo(by);
   });
   const shut = () => { showPart(null); $(app.injury ? 'canvas' : 'find').focus({ preventScroll: true }); };
   $('tip-close').addEventListener('click', shut);

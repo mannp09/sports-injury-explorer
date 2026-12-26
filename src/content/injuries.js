@@ -9,4 +9,7 @@ export const INJURIES = [
   HAMSTRING, QUAD, CALF, SHIN,
 ];
 
+/** A fact is one ['sentence', ...sources], or a list of them. */
+export const linesOf = (fact) => (Array.isArray(fact[0]) ? fact : [fact]);
+
 export const GROUPS = ['Knee', 'Ankle And Foot', 'Muscle And Shin'];

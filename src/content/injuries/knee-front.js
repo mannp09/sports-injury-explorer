@@ -1,3 +1,5 @@
+import { INFECTION, KNEE_XRAY } from '../urgent.js';
+
 export const MENISCUS = {
   id: 'meniscus', name: 'Meniscus Tear', full: 'Medial Meniscus', group: 'Knee', part: 'medialMeniscus',
   line: ['One of two rubbery wedges that cushion the knee and steady it.', 'knee'],
@@ -19,8 +21,9 @@ export const MENISCUS = {
   test: { name: 'McMurray Test', exam: (loose) => ({
     held: 'femur', start: { pose: { knee: 100 } },
     steps: [
-      { title: 'Bend, Turn, Straighten', say: ['The knee is bent, then straightened and turned, which puts tension on a torn meniscus.', 'meniscus'], pose: { knee: 96, shinTurn: -12 }, sway: { key: 'knee', by: -66, times: 1 }, state: { load: 0.4 + 0.4 * loose }, view: { at: 'knee', turn: -40, tilt: 8, size: 34 }, seconds: 5.4 },
-      { title: 'Pain, A Click Or A Clunk', say: ['Any of these can point to a tear. So can tenderness right along the joint line.', 'meniscus'], pose: { knee: 40 }, view: { at: 'medialMeniscus', turn: -34, tilt: 24, size: 14 }, seconds: 3.4 },
+      { title: 'Bend, Turn, Straighten', say: ['The knee is bent, then straightened and turned, which puts tension on a torn meniscus. Turning the foot out tests the medial meniscus; turning it in tests the lateral.', 'meniscus', 'bunt2018'], pose: { knee: 96, shinTurn: -12 }, sway: { key: 'knee', by: -66, times: 1 }, state: { load: 0.4 + 0.4 * loose }, view: { at: 'knee', turn: -40, tilt: 8, size: 34 }, seconds: 5.4 },
+      { title: 'Pain, A Click Or A Clunk', say: ['Any of these can point to a tear. So can tenderness right along the joint line. MRI is the best scan for it.', 'meniscus'], pose: { knee: 40 }, view: { at: 'medialMeniscus', turn: -34, tilt: 24, size: 14 }, seconds: 3.4 },
+      { title: 'Is It Broken?', say: KNEE_XRAY, pose: { knee: 24, shinTurn: 0 }, state: { load: 0 }, view: { at: 'knee', turn: 30, tilt: 4, size: 34 }, seconds: 4.4 },
     ],
   }) },
   repair: {
@@ -47,6 +50,7 @@ export const MENISCUS = {
     recovery: ['About 3 to 6 weeks after trimming, and 3 to 6 months after a repair.', 'meniscus'],
     surgery: ['Many tears do not need it right away. Without locking or swelling, treatment can start without an operation.', 'meniscus'],
     prevent: ['In young handball players, a warm-up that trains landing, cutting and balance cut all knee and ankle injuries by about half.', 'olsen2005'],
+    urgent: INFECTION,
     court: ['Of 47 NBA players who had surgery, 43 came back, after a median of 17 games missed.', 'nosrat2025'],
   },
 };
@@ -93,7 +97,7 @@ export const KNEECAP = {
     surgery: ['Considered when it keeps dislocating, or when a piece of bone or cartilage has come loose.', 'keeling2022', 'duthon2015'],
     prevent: ['Exercises that strengthen the thigh muscles help to hold the kneecap in place.', 'kneecapChild'],
     court: ['Two thirds of acute dislocations happen in active people under 20.', 'duthon2015'],
-    urgent: ['If the kneecap is still out of place, go to the emergency room.', 'kneecapChild'],
+    urgent: [['If the kneecap is still out of place, go to the emergency room.', 'kneecapChild'], INFECTION],
   },
 };
 
@@ -182,6 +186,7 @@ export const PATELLAR = {
     surgery: ['Complete tears almost always need it. Very small partial tears get 3 to 6 weeks in a brace.', 'patellarTear'],
     prevent: ['A weakened tendon is more likely to tear, and jumper’s knee is one of the things that weakens it.', 'patellarTear'],
     court: ['Before sport, the goal is a leg at least 85 to 90% as strong as the other.', 'patellarTear'],
+    urgent: [['If you cannot straighten your knee, see a doctor the same day.', 'patellarTear'], INFECTION],
     risk: ['Steroid injections for a sore patellar tendon have been linked to weaker tendons and tears.', 'patellarTear'],
   },
 };

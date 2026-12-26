@@ -3,6 +3,8 @@
 
 const aaos = (path, title) => ({ title, by: 'American Academy of Orthopaedic Surgeons, OrthoInfo', url: `https://orthoinfo.aaos.org/en/${path}/`, read: 'page' });
 const paper = (doi, title, by, read = 'abstract') => ({ title, by, url: `https://doi.org/${doi}`, read });
+const afp = (path, title, by) => ({ title, by: `${by}, Am Fam Physician, ${path.slice(0, 4)}`, url: `https://www.aafp.org/pubs/afp/issues/${path}.html`, read: 'page' });
+const plus = (path, title) => ({ title, by: 'MedlinePlus, National Library Of Medicine', url: `https://medlineplus.gov/ency/${path}.htm`, read: 'page' });
 const book = (path, title) => ({ title, by: 'OpenStax, Anatomy And Physiology 2e', url: `https://openstax.org/books/anatomy-and-physiology-2e/pages/${path}`, read: 'page' });
 
 export const SOURCES = {
@@ -23,6 +25,15 @@ export const SOURCES = {
   knee: aaos('diseases--conditions/common-knee-injuries', 'Common Knee Injuries'),
 
   dvt: aaos('diseases--conditions/deep-vein-thrombosis', 'Deep Vein Thrombosis'),
+  compartment: aaos('diseases--conditions/compartment-syndrome', 'Compartment Syndrome'),
+  embolism: plus('article/000132', 'Pulmonary Embolus'),
+  infection: plus('article/007645', 'Surgical Wound Infection'),
+  aclHome: plus('patientinstructions/000681', 'Anterior Cruciate Ligament Injury: Aftercare'),
+  calmbach2003: afp('2003/0901/p907', 'Evaluation of patients presenting with knee pain: part I', 'Calmbach and Hutchens'),
+  bunt2018: afp('2018/1101/p576', 'Knee pain in adults and adolescents: the initial evaluation', 'Bunt and others'),
+  ebell2005: afp('2005/0315/p1169', 'Evaluating the patient with a knee injury', 'Ebell'),
+  mazzone2002: afp('2002/0501/p1805', 'Common conditions of the Achilles tendon', 'Mazzone and McCue'),
+  patel2011: afp('2011/0101/p39', 'Stress fractures: diagnosis, treatment, and prevention', 'Patel and others'),
 
   muscleBook: book('11-6-appendicular-muscles-of-the-pelvic-girdle-and-lower-limbs', 'Muscles Of The Pelvic Girdle And Lower Limbs'),
   boneBook: book('8-4-bones-of-the-lower-limb', 'Bones Of The Lower Limb'),
@@ -33,6 +44,12 @@ export const SOURCES = {
   koga2010: paper('10.1177/0363546510373570', 'Mechanisms for noncontact ACL injuries: 10 injury situations from female team handball and basketball', 'Koga and others, Am J Sports Med, 2010'),
   krosshaug2007: paper('10.1177/0363546506293899', 'Mechanisms of ACL injury in basketball: video analysis of 39 cases', 'Krosshaug and others, Am J Sports Med, 2007'),
   benjaminse2006: paper('10.2519/jospt.2006.2011', 'Clinical diagnosis of an ACL rupture: a meta-analysis', 'Benjaminse and others, J Orthop Sports Phys Ther, 2006'),
+  sokal2022: paper('10.1007/s00167-022-06898-4', 'The diagnostic accuracy of clinical tests for ACL tears: a systematic review and meta-analysis', 'Sokal and others, Knee Surg Sports Traumatol Arthrosc, 2022'),
+  feroe2024: paper('10.1007/s12178-024-09906-x', 'Management of meniscus pathology with concomitant ACL injury', 'Feroe and others, Curr Rev Musculoskelet Med, 2024'),
+  shelbourne1991: paper('10.1177/036354659101900509', 'The O’Donoghue triad revisited: combined ACL and MCL tears', 'Shelbourne and Nitz, Am J Sports Med, 1991'),
+  medina2014: paper('10.1007/s11999-014-3511-3', 'Vascular and nerve injury after knee dislocation: a systematic review', 'Medina and others, Clin Orthop Relat Res, 2014'),
+  boyce2015: paper('10.5435/JAAOS-D-14-00349', 'Acute management of traumatic knee dislocations for the generalist', 'Boyce and others, J Am Acad Orthop Surg, 2015'),
+  baima2008: paper('10.1007/s12178-008-9023-6', 'Evaluation and treatment of peroneal neuropathy', 'Baima and Krivickas, Curr Rev Musculoskelet Med, 2008', 'full text'),
   ardern2014: paper('10.1136/bjsports-2013-093398', 'Fifty-five per cent return to competitive sport following ACL reconstruction', 'Ardern and others, Br J Sports Med, 2014'),
   webster2018: paper('10.1002/jor.24043', 'Meta-analysis of meta-analyses of ACL injury reduction training programs', 'Webster and Hewett, J Orthop Res, 2018'),
   ball2020: paper('10.1007/s00167-020-06084-4', 'The medial ligaments and the ACL restrain anteromedial laxity of the knee', 'Ball and others, Knee Surg Sports Traumatol Arthrosc, 2020'),
@@ -86,6 +103,7 @@ export const SOURCES = {
   ruta2020: paper('10.1016/j.ocl.2020.06.010', 'Jones fracture management in athletes', 'Ruta and Parker, Orthop Clin North Am, 2020'),
   attia2021: paper('10.1177/0363546521990020', 'Return to play and fracture union after Jones fractures in athletes', 'Attia and others, Am J Sports Med, 2021'),
   grun2025: paper('10.1177/10711007251322141', 'Foot malalignment and proximal fifth metatarsal fractures', 'Grün and others, Foot Ankle Int, 2025'),
+  cheung2016: paper('10.5812/atr.33298', 'Proximal fifth metatarsal fractures: anatomy, classification, treatment and complications', 'Cheung and Lui, Arch Trauma Res, 2016', 'full text'),
   begly2016: paper('10.1177/1941738115621011', 'Return to play after Jones fracture in NBA athletes', 'Begly and others, Sports Health, 2016'),
 
   luxenburg2026: paper('10.4085/1062-6050-0318.25', 'Epidemiology and video analysis of hamstring injuries in the NBA', 'Luxenburg and others, J Athl Train, 2026'),

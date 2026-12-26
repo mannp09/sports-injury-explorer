@@ -1,3 +1,5 @@
+import { CLOT, INFECTION } from '../urgent.js';
+
 export const SPRAIN = {
   id: 'ankle', name: 'Ankle Sprain', full: 'Lateral Ankle Ligaments', group: 'Ankle And Foot', part: 'atfl', also: ['cfl'],
   line: ['The foot rolls inward and overstretches the ligaments on the outer side.', 'ankle'],
@@ -89,6 +91,7 @@ export const HIGH = {
     recovery: ['Elite athletes returned after 29 days on average without surgery, and 50 with it.', 'bolia2023'],
     surgery: ['When the two bones have spread apart. A stable sprain is usually treated without it.', 'zalavras2007', 'bolia2023'],
     prevent: ['It can hide on a plain X-ray, and an unstable one that is missed does worse.', 'zalavras2007'],
+    urgent: INFECTION,
     court: ['99% of 440 elite athletes got back to their sport.', 'bolia2023'],
   },
   titles: { prevent: 'Catch It Early' },
@@ -132,9 +135,8 @@ export const ACHILLES_SORE = {
     recovery: ['A few months in most cases. Even with early treatment it may last longer than 3 months.', 'achillesSore'],
     surgery: ['Only if the pain does not improve after 6 months of other treatment.', 'achillesSore'],
     prevent: ['Tight calves put extra stress on the tendon. Stretching and strengthening them takes some of it off.', 'achillesSore'],
-    court: ['A sudden pop in the calf or heel is different. It may be a tear, and it needs a doctor right away.', 'achillesSore'],
+    urgent: ['A sudden pop in the calf or heel is different. It may be a tear, and it needs a doctor right away.', 'achillesSore'],
   },
-  titles: { court: 'Get Help Right Away' },
 };
 
 export const ACHILLES = {
@@ -157,7 +159,7 @@ export const ACHILLES = {
   test: { name: 'Thompson Test', exam: (loose) => ({
     held: 'tibia', start: { pose: { ankle: -8 } },
     steps: [
-      { title: 'Squeeze The Calf', say: ['The doctor squeezes the calf and watches the foot.', 'achillesTear'], pose: { ankle: -8 }, sway: { key: 'ankle', by: loose > 0.6 ? -1 : -22 + 10 * loose, times: 3 }, state: { squeeze: 1 }, view: { at: 'achilles', turn: 104, tilt: 2, size: 50 }, seconds: 5.4 },
+      { title: 'Squeeze The Calf', say: ['The doctor squeezes the calf and watches the foot.', 'achillesTear'], pose: { ankle: -8 }, sway: { key: 'ankle', by: loose > 0.6 ? -1 : -22 + 10 * loose, times: 3 }, state: { squeeze: 1 }, view: { at: 'shin', turn: 150, tilt: 2, size: 84 }, seconds: 5.4 },
       { title: loose > 0.6 ? 'The Foot Stays Still' : 'The Toes Point Down', say: ['The test found 96% of complete tears, and was negative in 93% of tendons that were whole.', 'maffulli1998'], sway: { key: 'ankle', by: loose > 0.6 ? -1 : -22 + 10 * loose, times: 2 }, state: { squeeze: 1 }, seconds: 3.6 },
     ],
   }) },
@@ -185,6 +187,10 @@ export const ACHILLES = {
     surgery: ['Surgeons still debate it. It is recommended more for competitive athletes and people who depend on jumping and pushing off.', 'achillesTear'],
     prevent: ['Take calf strains seriously. In one study, NBA players with an earlier one had 2.5 times the odds of a rupture.', 'elsabbagh2026'],
     court: ['After surgery, between 61 and 100% of elite male athletes play again, and NBA players tend to come back at a lower level.', 'laprade2022'],
+    urgent: [
+      ['You may still walk and point your foot, so this gets missed. After a pop at the heel or calf, see a doctor right away.', 'mazzone2002', 'achillesSore'],
+      ...CLOT, INFECTION,
+    ],
     risk: ['Some antibiotics (ciprofloxacin and levofloxacin) and steroid injections have been linked to tears.', 'achillesTear'],
   },
 };
@@ -200,9 +206,9 @@ export const JONES = {
   happens: (g) => ({
     held: 'foot', start: { pose: { hip: 10, knee: 14, ankle: 6 } },
     steps: [
-      { title: 'Cut After Cut', say: ['It is especially common in high-level athletes, often without one clear injury.', 'stress'], pose: { hip: 26, knee: 36, ankle: 18, tip: 10 }, state: { load: 0.7 }, view: { at: 'shin', turn: 40, tilt: 6, size: 84 }, seconds: 3 },
+      { title: 'Cut After Cut', say: ['It can build up without one clear injury, or break at once when the front of the foot is forced inward.', 'stress', 'cheung2016'], pose: { hip: 26, knee: 36, ankle: 18, tip: 10 }, state: { load: 0.7 }, view: { at: 'shin', turn: 40, tilt: 6, size: 84 }, seconds: 3 },
       { title: 'A Spot With Little Blood', say: ['The blood supply here is poor, so healing is slower and less predictable.', 'stress'], state: { load: 1, sore: 1 }, view: { at: 'jones', turn: 66, tilt: 22, size: 20 }, seconds: 3 },
-      { title: g.torn === 1 ? 'The Bone Breaks' : 'A Crack Starts', say: ['Where the wide base of the bone meets its shaft.', 'metzl2022'], state: { crack: g.torn, load: 0.2, sore: 0.4 }, view: { at: 'jones', turn: 70, tilt: 30, size: 9 }, seconds: 3.4 },
+      { title: g.torn === 1 ? 'The Bone Breaks' : 'A Crack Starts', say: ['Where the wide base of the bone meets its shaft. Most breaks at this base are nearer the tip, from a rolled ankle, and those usually heal.', 'metzl2022', 'cheung2016'], state: { crack: g.torn, load: 0.2, sore: 0.4 }, view: { at: 'jones', turn: 70, tilt: 30, size: 9 }, seconds: 3.4 },
     ],
   }),
   test: { name: 'Press On The Bone', exam: () => ({
@@ -229,6 +235,7 @@ export const JONES = {
     recovery: ['With a screw, 9.6 weeks on average in athletes. Without surgery, usually no sport until 12 weeks.', 'attia2021', 'stress'],
     surgery: ['Usually recommended for athletes. Without it: no weight on the foot for at least 6 weeks.', 'ruta2020', 'stress'],
     prevent: ['Build training up in steps, and replace shoes that no longer absorb shock.', 'stress'],
+    urgent: INFECTION,
     court: ['85% of 26 NBA players got back to their old level.', 'begly2016'],
   },
 };

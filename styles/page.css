@@ -10,6 +10,7 @@ body {
 }
 button, select { font: inherit; letter-spacing: inherit; color: inherit; }
 button { cursor: pointer; }
+button, a, select, input { touch-action: manipulation; } /* quick taps never zoom the page */
 a { color: var(--blue); text-decoration: none; }
 a:hover { text-decoration: underline; }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }

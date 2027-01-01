@@ -84,7 +84,7 @@ test('the page loads nothing from elsewhere', () => {
 
 test('every id the code asks for is on the page', () => {
   const ids = new Set([...html.matchAll(/id="([^"]+)"/g)].map((m) => m[1]));
-  for (const file of ['src/view/app.js', 'src/view/stage.js']) {
+  for (const file of ['src/view/app.js', 'src/view/stage.js', 'src/view/scan.js']) {
     for (const [, id] of read(file).matchAll(/\$\('([^']+)'\)/g)) assert.ok(ids.has(id), `${file} wants #${id}`);
   }
 });
@@ -107,7 +107,7 @@ test('imports resolve and stay inside the project', () => {
 });
 
 test('no dashes or dots that do not belong in the copy', () => {
-  for (const file of ['index.html', 'README.md', 'src/content/structures.js', 'src/content/sources.js', ...readdirSync(new URL('../src/content/injuries/', import.meta.url)).map((f) => `src/content/injuries/${f}`)]) {
+  for (const file of ['index.html', 'README.md', 'src/content/structures.js', 'src/content/sources.js', 'src/content/exams.js', ...['injuries', 'views'].flatMap((folder) => readdirSync(new URL(`../src/content/${folder}/`, import.meta.url)).map((f) => `src/content/${folder}/${f}`))]) {
     assert.ok(!/[\u2013\u2014\u00b7]/.test(read(file)), file);
   }
 });

@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
   <title>Sports Injury Explorer</title>
-  <meta name="description" content="17 lower body injuries on a real leg in 3D. Watch each one happen, run the test a doctor uses, and step through the repair. Every medical line is sourced.">
+  <meta name="description" content="17 lower body injuries on a real leg in 3D. Watch each one happen, run the test a doctor uses, read 18 standard X-ray and MRI views, and step through the repair. Every medical line is sourced.">
   <meta name="theme-color" content="#000000">
   <meta property="og:title" content="Sports Injury Explorer">
-  <meta property="og:description" content="17 lower body injuries on a real leg in 3D: how they happen, how they are tested, and how they are repaired.">
+  <meta property="og:description" content="17 lower body injuries on a real leg in 3D: how they happen, how they are tested, how they look on 18 standard X-ray and MRI views, and how they are repaired.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://mannp09.github.io/sports-injury-explorer/">
   <meta property="og:image" content="https://mannp09.github.io/sports-injury-explorer/preview.png">
@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="styles/tokens.css">
   <link rel="stylesheet" href="styles/page.css">
   <link rel="stylesheet" href="styles/bench.css">
+  <link rel="stylesheet" href="styles/scan.css">
   <link rel="modulepreload" href="src/main.js">
   <link rel="modulepreload" href="src/view/app.js">
   <link rel="modulepreload" href="src/content/injuries.js">
@@ -36,6 +37,12 @@
   <link rel="modulepreload" href="src/content/sources.js">
   <link rel="modulepreload" href="src/view/download.js">
   <link rel="modulepreload" href="src/view/dom.js">
+  <link rel="modulepreload" href="src/view/scan.js">
+  <link rel="modulepreload" href="src/content/views.js">
+  <link rel="modulepreload" href="src/content/views/knee.js">
+  <link rel="modulepreload" href="src/content/views/ankle.js">
+  <link rel="modulepreload" href="src/content/views/muscle.js">
+  <link rel="modulepreload" href="src/content/exams.js">
   <link rel="modulepreload" href="src/view/stage.js" fetchpriority="low">
   <link rel="modulepreload" href="src/view/scene/theater.js" fetchpriority="low">
   <link rel="modulepreload" href="vendor/three/three.module.min.js" fetchpriority="low">
@@ -48,6 +55,7 @@
   <link rel="modulepreload" href="src/view/scene/tissue.js" fetchpriority="low">
   <link rel="modulepreload" href="src/view/scene/rope.js" fetchpriority="low">
   <link rel="modulepreload" href="src/core/fibers.js" fetchpriority="low">
+  <link rel="modulepreload" href="src/core/threads.js" fetchpriority="low">
   <link rel="modulepreload" href="src/view/scene/props.js" fetchpriority="low">
   <link rel="modulepreload" href="src/core/ray.js" fetchpriority="low">
   <link rel="modulepreload" href="src/view/scene/cloth.js" fetchpriority="low">
@@ -61,6 +69,7 @@
       <a class="wordmark" href="#top">Sports Injury<span class="name-rest"> Explorer</span></a>
       <nav aria-label="Sections">
         <a class="extra" href="#leg">Leg</a>
+        <a href="#views">Views</a>
         <a href="#accuracy">Accuracy</a>
         <a href="#sources">Sources</a>
         <a href="https://github.com/mannp09/sports-injury-explorer">GitHub</a>
@@ -162,6 +171,68 @@
           <div class="points" id="urgent-lines"></div>
         </article>
         <div class="facts-grid" id="fact-cards"></div>
+        <div class="on-scan" id="on-scan"><h3>See It On A Scan</h3><div class="pills" id="on-scan-views"></div></div>
+      </div>
+    </section>
+
+    <section class="page" id="views" aria-labelledby="views-title">
+      <div class="head">
+        <h2 id="views-title">Standard Views</h2>
+        <p class="lede">The X-rays and MRI slices a sports doctor asks for. See where each one cuts the leg, and what that cut looks like.</p>
+      </div>
+      <div class="content">
+        <div class="scan-bar" id="scan-bar">
+          <div class="seg" id="scan-groups" role="group" aria-label="Part of the leg"></div>
+          <div class="scan-step">
+            <button class="round" id="scan-back" type="button" aria-label="Previous view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg></button>
+            <select id="scan-pick" aria-label="View"></select>
+            <button class="round" id="scan-next" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <div class="scan-row" id="scan-row"><div class="scan-views" id="scan-views" role="group" aria-label="View"></div></div>
+        <div class="scan-line" id="scan-line">
+          <p class="scan-title"><b id="scan-name"></b><span id="scan-sides"></span></p>
+          <div class="seg" id="scan-level" role="group" aria-label="Who is reading"></div>
+        </div>
+
+        <div class="scan">
+          <div class="scan-pane">
+            <div class="scan-box">
+              <canvas id="scan-solid" tabindex="0" role="img" aria-label="The leg in 3D with the slice or the X-ray beam in it. Drag sideways or use the arrow keys to turn it."></canvas>
+              <p class="scan-note" id="scan-note" role="status">Loading the leg</p>
+            </div>
+            <div class="scan-tools"><div class="seg" id="scan-cut" role="group" aria-label="The leg"></div><p class="scan-key" aria-hidden="true"><span id="scan-key-left"></span><span id="scan-key-right"></span></p></div>
+          </div>
+          <div class="scan-pane">
+            <div class="scan-box" id="scan-box">
+              <canvas id="scan-flat" role="img" aria-label="The picture of that slice"></canvas>
+              <canvas id="scan-over" aria-hidden="true"></canvas>
+            </div>
+            <div class="scan-tools">
+              <div class="seg" id="scan-look" role="group" aria-label="The picture"></div>
+              <button class="pill" id="scan-labels" type="button" aria-pressed="true">Labels</button>
+            </div>
+          </div>
+        </div>
+        <p class="scan-says" id="scan-says" role="status"></p>
+
+        <div class="scan-under">
+          <section class="card scan-find">
+            <h3>Find These</h3>
+            <div class="scan-see" id="scan-see"></div>
+          </section>
+          <div class="scan-moves">
+            <div class="seg" id="scan-states" role="group" aria-label="Healthy or injured"></div>
+            <label class="slide" id="scan-slide"><span>Move The Slice <output id="scan-by-out"></output></span><input type="range" id="scan-by" min="-10" max="10" step="1" value="0" aria-label="Move the slice"></label>
+          </div>
+          <section class="card scan-exam" id="scan-exam" aria-labelledby="scan-exam-title">
+            <h3 id="scan-exam-title">Test It By Hand</h3>
+            <div class="scan-tests" id="scan-tests" role="group" aria-labelledby="scan-exam-title"></div>
+            <div class="scan-told" id="scan-told" aria-live="polite"></div>
+          </section>
+        </div>
+        <div class="scan-words" id="scan-words"></div>
+        <p class="note">For learning only, not medical advice. The picture is worked out from this leg, not taken of a patient. Real ones vary and are harder to read.</p>
       </div>
     </section>
 
@@ -173,7 +244,7 @@
       <div class="content four">
         <article class="card"><h3>Scanned</h3><p>The knee is the <a href="https://www.openanatomy.org/atlas-pages/atlas-spl-knee.html">SPL Knee Atlas</a>, an MRI of one person. The rest is <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/desc.html">BodyParts3D</a>, another person, so the knee was sized to fit. Both were changed for this page.</p></article>
         <article class="card"><h3>Drawn</h3><p>The ankle ligaments and the MPFL are in neither scan. They are bands drawn between published attachment points, and so is the lower half of the MCL. Tap one and it says so. <span class="refs" id="drawn-refs"></span></p></article>
-        <article class="card"><h3>Illustrated</h3><p>Where a study gives an angle, the leg uses it. The other angles, the look of each tear, and the amount of swelling and looseness are for teaching.</p></article>
+        <article class="card"><h3>Illustrated</h3><p>Where a study gives an angle, the leg uses it. The other angles, the look of each tear, and the amount of swelling and looseness are for teaching. The X-rays and MRI slices are worked out from this leg, not taken of a patient.</p></article>
         <article class="card"><h3>Sourced</h3><p>Every medical line has a number that leads to its source. Where only the summary of a paper was read, the list says so. No clinician has reviewed this page.</p></article>
       </div>
       <div class="content credit">

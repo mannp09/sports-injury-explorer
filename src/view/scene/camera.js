@@ -8,19 +8,20 @@ const RAD = Math.PI / 180;
 export class Rig {
   constructor() {
     this.camera = new THREE.PerspectiveCamera(22, 1, 1, 900);
-    this.now = { x: 0, y: 0, z: 0, size: 90, turn: 0.4, tilt: 0.05, zoom: 1 };
+    this.now = { x: 0, y: 0, z: 0, size: 90, turn: 0.4, tilt: 0.05, zoom: 1, roll: 0 };
     this.goal = { ...this.now };
     this.touched = false;
     this.pace = 3.4;
+    this.limits = [-1.2, 1.35]; // how far it may look from below and from above
   }
 
-  /** @param view { point, size, turn, tilt } degrees; size is centimeters that must fit */
+  /** @param view { point, size, turn, tilt, roll } degrees; size is centimeters that must fit */
   look(view, still) {
     const [x, y, z] = view.point;
     let turn = view.turn * RAD;
     // Take the short way around.
     turn += Math.round((this.now.turn - turn) / (2 * Math.PI)) * 2 * Math.PI;
-    this.goal = { x, y, z, size: view.size, turn, tilt: view.tilt * RAD, zoom: 1 };
+    this.goal = { x, y, z, size: view.size, turn, tilt: view.tilt * RAD, zoom: 1, roll: (view.roll ?? 0) * RAD };
     this.touched = false;
     if (still) this.now = { ...this.goal };
   }
@@ -31,8 +32,9 @@ export class Rig {
   }
 
   orbit(dx, dy) {
-    this.goal.turn -= dx;
-    this.goal.tilt = clamp(this.goal.tilt + dy, -1.2, 1.35);
+    const way = Math.cos(this.goal.roll) < 0 ? -1 : 1; // a picture held upside down turns the other way
+    this.goal.turn -= dx * way;
+    this.goal.tilt = clamp(this.goal.tilt + dy * way, ...this.limits);
     this.touched = true;
   }
 
@@ -74,6 +76,7 @@ export class Rig {
       now.z + Math.cos(now.turn) * Math.cos(now.tilt) * distance,
     );
     camera.lookAt(now.x, now.y, now.z);
+    if (now.roll) camera.rotateZ(now.roll);
     const { x = 0, y = 0 } = this.shift ?? {};
     camera.near = Math.max(0.5, distance - 90);
     camera.far = distance + 160;

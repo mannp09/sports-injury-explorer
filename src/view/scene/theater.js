@@ -7,6 +7,7 @@ import { SEGMENTS, handover, mixPose } from '../../core/pose.js';
 import { mixState } from '../../core/story.js';
 import { glass, layers, levelFor } from '../../core/layers.js';
 import { swellingSites } from '../../core/swelling.js';
+import { ROPES } from '../../core/threads.js';
 import { makeStudio, softBoxes } from './studio.js';
 import { Rig } from './camera.js';
 import { Leg } from './leg.js';
@@ -15,18 +16,6 @@ import { Props, sites } from './props.js';
 import { floor } from './kit.js';
 import { swelling } from './tissue.js';
 
-// kind, strands, and where along its length each one tends to tear
-const ROPES = {
-  acl: { count: 120 }, pcl: { count: 120 }, mcl: { count: 130, site: 0.32, recoil: 0.14 }, lcl: { count: 90, recoil: 0.2 },
-  patellarTendon: { kind: 'tendon', straight: true, count: 150, site: 0.12, recoil: 0.12, scatter: 0.05 },
-  atfl: { count: 80 }, cfl: { count: 70 }, ptfl: { count: 46 }, aitfl: { count: 80 }, pitfl: { count: 60 },
-  deltoidFront: { count: 50 }, deltoidMiddle: { count: 60 }, deltoidBack: { count: 50 },
-  mpfl: { count: 90, site: 0.16 },
-  achilles: { kind: 'tendon', count: 190, site: 0.68, scatter: 0.05, recoil: 0.16 },
-  bicepsFemoris: { kind: 'muscle', count: 460, site: 0.36, scatter: 0.035, recoil: 0.16 },
-  rectusFemoris: { kind: 'muscle', count: 460, site: 0.52, scatter: 0.035, recoil: 0.16 },
-  gastrocMedial: { kind: 'muscle', count: 460, site: 0.7, scatter: 0.035, recoil: 0.16 },
-};
 // These are drawn as whole muscles until they are the injury on show.
 const WHOLE = ['achilles', 'bicepsFemoris', 'rectusFemoris', 'gastrocMedial'];
 const QUADS = ['rectusFemoris', 'vastusLateralis', 'vastusMedialis', 'vastusIntermedius'];

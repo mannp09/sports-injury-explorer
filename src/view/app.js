@@ -2,11 +2,13 @@
 
 import { GROUPS, INJURIES, linesOf } from '../content/injuries.js';
 import { LAYERS, STRUCTURES } from '../content/structures.js';
+import { VIEWS } from '../content/views.js';
 import { TABS, WHOLE_LEG, clipFor, compares, moment, still } from '../core/moments.js';
 import { length, marksOf } from '../core/story.js';
 import { levelFor } from '../core/layers.js';
 import { cite, say, sourceList } from './cite.js';
 import { download } from './download.js';
+import { KEYS, Scan } from './scan.js';
 import { $, make } from './dom.js';
 
 const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,7 +56,8 @@ export function start() {
   cite($('drawn-refs'), ['golano2010', 'clanton2014', 'williams2015', 'keeling2022', 'laprade2007']);
   menu();
   controls();
-  addEventListener('popstate', () => route());
+  scan = new Scan({ leg: fetchLeg, calm });
+  addEventListener('popstate', () => { route(); scan.route(); });
   route(true);
   link();
   // The words are already on the page. The leg follows when it has arrived.
@@ -64,6 +67,15 @@ export function start() {
 // The leg
 
 let stageCode = null;
+let scan = null; // the Standard Views
+let leg = null;
+
+/** One download for the leg at the top and for the Standard Views. A failed one is asked for again. */
+function fetchLeg() {
+  leg ??= download((share) => { $('percent').textContent = `${Math.round(share * 100)}%`; });
+  leg.catch(() => { leg = null; });
+  return leg;
+}
 
 async function load() {
   flat = false;
@@ -72,10 +84,9 @@ async function load() {
   document.documentElement.classList.remove('flat');
   try {
     if (!document.createElement('canvas').getContext('webgl2')) throw Object.assign(new Error('No WebGL'), { fixed: true });
-    const scan = download((share) => { $('percent').textContent = `${Math.round(share * 100)}%`; });
-    scan.catch(() => {}); // reported by makeStage
+    const arriving = fetchLeg(); // a failure is reported by makeStage
     stageCode ??= await import('./stage.js');
-    theater = await stageCode.makeStage({ scan, onTap: showPart, onFrame: advance, calm });
+    theater = await stageCode.makeStage({ scan: arriving, onTap: showPart, onFrame: advance, calm });
     settle();
   } catch (error) {
     flat = true;
@@ -139,7 +150,9 @@ function link(step = false) {
     if (tab === 'repair' && option !== injury.repair.options?.[0].id) said.set('with', option);
     if (tab === 'test' && healthy) said.set('healthy', '');
   }
-  url.search = said.toString().replace(/=$/, '');
+  // The Standard Views keep their own part of the address.
+  for (const key of KEYS) if (url.searchParams.has(key)) said.set(key, url.searchParams.get(key));
+  url.search = said.toString().replace(/healthy=(&|$)/, 'healthy$1');
   if (url.search === location.search) return;
   url.hash = '';
   history[step ? 'pushState' : 'replaceState'](null, '', url);
@@ -382,6 +395,8 @@ function facts() {
   const told = FACTS.filter(([key]) => injury.facts[key]);
   $('fact-cards').classList.toggle('even', told.length % 2 === 0);
   $('fact-cards').replaceChildren(...told.map(([key, name]) => make('article', { className: 'card' }, make('h3', {}, injury.titles?.[key] ?? name), ...linesOf(injury.facts[key]).map((line) => say(line)), ...(key === 'court' && injury.facts.more ? [say(injury.facts.more)] : []))));
+  const pictures = VIEWS.filter((view) => view.injuries.includes(injury.id));
+  $('on-scan-views').replaceChildren(...pictures.map((view) => button(view.name, { className: 'pill' }, () => scan.visit(view.id, injury.id))));
   $('urgent').hidden = !injury.facts.urgent;
   $('urgent-lines').replaceChildren(...(injury.facts.urgent ? linesOf(injury.facts.urgent) : []).map((line) => say(line)));
 }

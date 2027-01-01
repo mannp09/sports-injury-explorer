@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { GROUPS, INJURIES, linesOf } from '../src/content/injuries.js';
 import { SOURCES } from '../src/content/sources.js';
+import { EXAMS } from '../src/content/exams.js';
+import { VIEWS, linesOfView } from '../src/content/views.js';
 import { STRUCTURES } from '../src/content/structures.js';
 import { TABS, clipFor, moment, still } from '../src/core/moments.js';
 import { REST, solve } from '../src/core/pose.js';
@@ -35,6 +37,8 @@ function lines() {
     for (const [name, clip] of clips(injury)) for (const step of clip.steps) list.push([`${name}: ${step.title}`, step.say]);
   }
   for (const [id, { job }] of Object.entries(STRUCTURES)) list.push([`structure ${id}`, job]);
+  for (const view of VIEWS) for (const line of linesOfView(view)) list.push([`view ${view.id}`, line]);
+  for (const [id, { how, worth }] of Object.entries(EXAMS)) list.push([`exam ${id}`, how], [`exam ${id} worth`, worth]);
   return list;
 }
 

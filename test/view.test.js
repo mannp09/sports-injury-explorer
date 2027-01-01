@@ -12,6 +12,11 @@ import { buffer, data, read, ropes } from './setup.js';
 
 const html = read('index.html');
 
+test('every id is on the page once', () => {
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+});
+
 test('the slider peels one layer at a time', () => {
   assert.deepEqual(layers(0), { skin: 1, muscle: 1, ligament: 1, bone: 1 });
   assert.deepEqual(layers(1), { skin: 0, muscle: 1, ligament: 1, bone: 1 });

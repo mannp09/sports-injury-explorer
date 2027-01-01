@@ -9,19 +9,16 @@ import { Scanner, spotAt, spotOf, under } from '../core/scanner.js';
 import { say } from './cite.js';
 import { $, make } from './dom.js';
 import { glow, paint } from './picture.js';
+import { Sheet } from './sheet.js';
 
 /** The part of the address that belongs to this section. */
-export const KEYS = ['view', 'seen', 'read'];
+export const KEYS = ['view', 'seen'];
 const FIRST = 'knee-acl';
-const LEVELS = [{ id: 'student', name: 'Student' }, { id: 'practicing', name: 'Practicing' }];
 const LOOKS = [{ id: 'fat', name: 'Fat', more: ' Bright' }, { id: 'fluid', name: 'Fluid', more: ' Bright' }, { id: 'color', name: 'Anatomy' }];
 const ROUNDS = 3; // how often a test by hand is repeated
 const LOOK_AT_WHOLE = 1500; // milliseconds before a new view opens to its cut
 
-const WORDS = {
-  student: [['About This View', 'what'], ['Remember It', 'hook'], ['Use It For', 'use'], ['How It Is Taken', 'how']],
-  practicing: [['When To Order It', 'order'], ['Check In This Order', 'check'], ['What It Changes', 'change'], ['Red Flags', 'flags'], ['How It Is Taken', 'how']],
-};
+const TILES = [6, 3]; // the sheet of small pictures, across and down
 
 const nameOf = (id) => STRUCTURES[id]?.name ?? (id === 'skin' ? 'Skin' : '');
 const keyOf = (item) => item.id ?? item.short;
@@ -41,7 +38,7 @@ function choices(holder, items, act) {
 
 export class Scan {
   constructor({ leg, calm }) {
-    Object.assign(this, { leg, calm, level: 'student', labels: true, cut: true, by: 0, at: null, held: null, exam: null, tones: 'fat' });
+    Object.assign(this, { leg, calm, labels: true, cut: true, by: 0, at: null, held: null, exam: null, tones: 'fat' });
     this.flat = $('scan-flat');
     this.over = $('scan-over');
     this.solid = $('scan-solid');
@@ -51,6 +48,12 @@ export class Scan {
 
     this.pressGroup = choices($('scan-groups'), REGIONS, (id) => this.pick(VIEWS.find((v) => v.region === id).id));
     this.pressView = choices($('scan-views'), VIEWS.map(({ id, kind, short, name }) => ({ id, name: `${short} ${kind}`, label: name })), (id) => this.pick(id));
+    [...$('scan-views').children].forEach((button, k) => {
+      const [across, down] = TILES;
+      const tile = make('i');
+      tile.style.backgroundPosition = `${((k % across) / (across - 1)) * 100}% ${(Math.floor(k / across) / (down - 1)) * 100}%`;
+      button.prepend(tile);
+    });
     $('scan-pick').replaceChildren(...REGIONS.map((region) => {
       const group = make('optgroup', { label: region.name });
       group.append(...region.views.map(({ id, kind, short }) => new Option(`${short} ${kind}`, id)));
@@ -60,7 +63,7 @@ export class Scan {
     const step = (by) => this.pick(VIEWS[(VIEWS.indexOf(this.view) + by + VIEWS.length) % VIEWS.length].id);
     $('scan-back').addEventListener('click', () => step(-1));
     $('scan-next').addEventListener('click', () => step(1));
-    this.pressLevel = choices($('scan-level'), LEVELS, (id) => { this.level = id; this.words(); this.link(); });
+    this.sheet = new Sheet($('sheet-tabs'), $('sheet-body'), (key) => this.point(key ? this.spots?.get(key) ?? null : null, key));
     this.pressLook = choices($('scan-look'), LOOKS, (id) => { this.tones = id; this.pressLook(id); this.shoot(); });
     $('scan-labels').addEventListener('click', () => {
       this.labels = !this.labels;
@@ -114,7 +117,6 @@ export class Scan {
     const ask = new URLSearchParams(location.search);
     const view = VIEWS.find((v) => v.id === ask.get('view'));
     if (!first && !view) return;
-    this.level = ask.get('read') === 'practicing' ? 'practicing' : 'student';
     this.pick(view?.id ?? FIRST, ask.get('seen'), true);
     if (first && view && !location.hash) requestAnimationFrame(() => $('scan-bar').scrollIntoView({ behavior: 'instant' }));
   }
@@ -122,9 +124,8 @@ export class Scan {
   link() {
     const url = new URL(location.href);
     url.searchParams.set('view', this.view.id);
-    for (const [key, value, usual] of [['seen', this.state.id, 'well'], ['read', this.level, 'student']]) {
-      if (value === usual) url.searchParams.delete(key); else url.searchParams.set(key, value);
-    }
+    url.searchParams.delete('read'); // old links had two readings
+    if (this.state.id === 'well') url.searchParams.delete('seen'); else url.searchParams.set('seen', this.state.id);
     url.search = url.searchParams.toString().replace(/healthy=(&|$)/, 'healthy$1');
     history.replaceState(null, '', url);
   }
@@ -145,8 +146,8 @@ export class Scan {
     this.pressView(id);
     $('scan-pick').value = id;
     [...$('scan-views').children].forEach((node, i) => { node.hidden = VIEWS[i].region !== region; });
-    const row = $('scan-row');
-    const chip = $('scan-views').children[VIEWS.indexOf(this.view)];
+    const row = $('scan-views');
+    const chip = row.children[VIEWS.indexOf(this.view)];
     row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: this.calm() ? 'instant' : 'smooth' });
     $('scan-name').textContent = name;
     this.pressCut = choices($('scan-cut'), [{ id: false, name: 'Whole' }, { id: true, name: xray ? 'Lined Up' : 'Sliced' }], (cut) => this.setCut(cut));
@@ -159,7 +160,7 @@ export class Scan {
     this.become(seen && states.some((s) => s.id === seen) ? seen : 'well', true);
     this.chips();
     this.tests();
-    this.words();
+    this.sheet.show(this.view);
     this.show();
     if (!quiet) this.link();
   }
@@ -174,6 +175,8 @@ export class Scan {
     this.pressLook(this.tones);
     this.held = null;
     this.at = null;
+    for (const chip of $('scan-see').children) chip.setAttribute('aria-pressed', 'false');
+    if (this.sheet.view) this.sheet.mark(null);
     if (this.exam && !this.calm()) this.exam.time = 0;
     this.shoot();
     this.says();
@@ -226,8 +229,8 @@ export class Scan {
     this.sides = sides;
     const { left, right } = sides;
     $('scan-sides').replaceChildren(`${left.name} on the left`, make('i', {}, `, ${right.name.toLowerCase()} on the right`));
-    $('scan-key-left').textContent = `${left.name} (${left.latin})`;
-    $('scan-key-right').textContent = `${right.name} (${right.latin})`;
+    $('scan-key-left').replaceChildren(left.name, make('i', {}, `\u00a0(${left.latin})`));
+    $('scan-key-right').replaceChildren(right.name, make('i', {}, `\u00a0(${right.latin})`));
     this.flat.setAttribute('aria-label', `${this.view.name}. ${left.name} side on the left, ${right.name.toLowerCase()} side on the right, ${sides.top.name.toLowerCase()} at the top.`);
   }
 
@@ -333,11 +336,12 @@ export class Scan {
 
   /** Marks one spot in both pictures, and says what it is. */
   point(at, held = null) {
-    if (!at && !held && !this.at) return;
+    if (!at && !held && !this.at && !this.held) return;
     this.at = at;
     const change = held !== this.held;
     this.held = held;
     if (change) {
+      this.sheet.mark(held);
       for (const chip of $('scan-see').children) chip.setAttribute('aria-pressed', String(chip.dataset.id === held));
       this.pose();
     } else this.viewer?.mark(at, this.depth());
@@ -355,7 +359,7 @@ export class Scan {
       return holder.replaceChildren(make('b', {}, inside ?? 'Nothing Here'));
     }
     if (this.state.say) return holder.replaceChildren(...say(this.state.say).childNodes);
-    holder.replaceChildren(this.touch.matches ? 'Tap the flat picture to mark the same spot on the leg.' : 'Point at either picture. The same spot is marked in both.');
+    holder.replaceChildren(make('b', {}, this.touch.matches ? 'Tap the flat picture to mark the same spot on the leg.' : 'Point at either picture. The same spot is marked in both.'));
   }
 
   // What is drawn over the flat picture
@@ -384,7 +388,14 @@ export class Scan {
       ctx.fillRect(i ? w - 3 : 0, 0, 3, h);
       ctx.font = font(small ? 12 : 14);
       ctx.textAlign = side;
-      ctx.fillText(this.sides[side].name, i ? w - 11 : 11, small ? 13 : 18);
+      const y = small ? 15 : 20;
+      const wide = ctx.measureText(this.sides[side].name).width + 14;
+      ctx.fillStyle = 'rgb(0 0 0 / 0.72)';
+      ctx.beginPath();
+      ctx.roundRect(i ? w - 7 - wide : 7, y - 10, wide, 20, 10);
+      ctx.fill();
+      ctx.fillStyle = color;
+      ctx.fillText(this.sides[side].name, i ? w - 14 : 14, y + 0.5);
     });
     if (this.labels) this.names(ctx, on, w, h, small, font(small ? 11 : 13));
     if (this.at && !(this.labels && this.held)) {
@@ -473,18 +484,7 @@ export class Scan {
     $('scan-told').replaceChildren(say(exam.how), say(exam.worth));
     if (this.calm()) this.shoot();
     const top = $('scan-box').getBoundingClientRect().top;
-    if (top < 90) $('scan-line').scrollIntoView({ behavior: this.calm() ? 'instant' : 'smooth' });
-  }
-
-  words() {
-    this.pressLevel(this.level);
-    const cards = WORDS[this.level].map(([title, key]) => {
-      const lines = Array.isArray(this.view[key][0]) ? this.view[key] : [this.view[key]];
-      const body = key === 'check' ? [make('ol', {}, ...lines.map((line) => say(line, 'li')))] : lines.map((line) => say(line));
-      return make('section', { className: `card${key === 'flags' ? ' alarm' : ''}` }, make('h3', {}, title), ...body);
-    });
-    $('scan-words').replaceChildren(...cards);
-    $('scan-words').classList.toggle('five', cards.length === 5);
+    if (top < 90) $('scan').scrollIntoView({ behavior: this.calm() ? 'instant' : 'smooth' });
   }
 
   // Time

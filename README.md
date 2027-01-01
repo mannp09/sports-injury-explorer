@@ -37,7 +37,7 @@ An X-ray or a scan is a flat picture of a solid leg. This part shows how one bec
 - **Open the leg** at the slice, turn it, or slide the slice along.
 - **Switch between healthy and injured** and see what changes in the picture, and what does not.
 - **Play the test done by hand.** Lachman, valgus at 30° and at 0°, talar tilt, Thompson and more, sixteen in all, with how often each is right where a study says so.
-- **Read it as a student or in practice.** One gives what you see and how to remember it. The other gives when to order it, what to check in which order, what it changes, and the red flags.
+- **Read it in order.** One panel beside the pictures: what to look at first, second and third, what to measure and where normal ends, how the finding is written in a report, and when to order the picture. Press a step and the part lights up in both pictures.
 
 | View | What It Is For | Main Sources |
 |---|---|---|
@@ -46,9 +46,9 @@ An X-ray or a scan is a flat picture of a solid leg. This part shows how one bec
 | Merchant View, Kneecap From Below | The patella in its groove | [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041), [Ormeci 2022](https://doi.org/10.5662/wjm.v12.i2.64), [Souza 2013](https://doi.org/10.1016/j.rboe.2012.04.003) |
 | Sagittal MRI Through The ACL | ACL tears | [AAOS ACL guideline](https://doi.org/10.5435/JAAOS-D-22-01020), [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041) |
 | Sagittal MRI Through The PCL | PCL tears | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041), [American Academy of Orthopaedic Surgeons](https://orthoinfo.aaos.org/en/diseases--conditions/posterior-cruciate-ligament-injuries/) |
-| Sagittal MRI Through The Medial Meniscus | Meniscus tears, the bow tie | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041), [AAOS ACL guideline](https://doi.org/10.5435/JAAOS-D-22-01020) |
-| Sagittal MRI Through The Patellar Tendon | Jumper’s knee and tendon tears | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [Chen 2026](https://doi.org/10.3390/healthcare14193248), [American Academy of Orthopaedic Surgeons](https://orthoinfo.aaos.org/en/diseases--conditions/patellar-tendon-tear/) |
-| Coronal MRI, Side Ligaments And Menisci | MCL, LCL and both menisci | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041), [AAOS ACL guideline](https://doi.org/10.5435/JAAOS-D-22-01020) |
+| Sagittal MRI, Medial Meniscus | Meniscus tears, the bow tie | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041), [AAOS ACL guideline](https://doi.org/10.5435/JAAOS-D-22-01020) |
+| Sagittal MRI, Patellar Tendon | Jumper’s knee and tendon tears | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [Chen 2026](https://doi.org/10.3390/healthcare14193248), [American Academy of Orthopaedic Surgeons](https://orthoinfo.aaos.org/en/diseases--conditions/patellar-tendon-tear/) |
+| Coronal MRI, Side Ligaments | MCL, LCL and both menisci | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [ACR knee trauma criteria](https://doi.org/10.1016/j.jacr.2020.01.041), [AAOS ACL guideline](https://doi.org/10.5435/JAAOS-D-22-01020) |
 | Axial MRI Through The Kneecap | The patella, its cartilage and the MPFL | [ACR, SPR and SSR knee MRI parameter](https://gravitas.acr.org/PPTS/DownloadPreviewDocument?DocId=90), [Souza 2013](https://doi.org/10.1016/j.rboe.2012.04.003), [Sanders 2000](https://doi.org/10.1148/radiographics.20.suppl_1.g00oc19s135) |
 | AP Ankle X-Ray | Breaks and the overlap of tibia and fibula | [ACR ankle trauma criteria](https://doi.org/10.1016/j.jacr.2020.09.014), [Harper and Keller 1989](https://doi.org/10.1177/107110078901000308), [OpenStax](https://openstax.org/books/anatomy-and-physiology-2e/pages/8-4-bones-of-the-lower-limb) |
 | Mortise View, Leg Turned In | The gaps around the talus | [ACR ankle trauma criteria](https://doi.org/10.1016/j.jacr.2020.09.014), [Harper and Keller 1989](https://doi.org/10.1177/107110078901000308), [Zalavras and Thordarson 2007](https://doi.org/10.5435/00124635-200706000-00002) |
@@ -115,6 +115,7 @@ tools/         the scripts that built the leg from the two scans
 | [`src/content/sources.js`](src/content/sources.js) | Where each line came from |
 | [`src/view/scan.js`](src/view/scan.js) | The standard views on the page |
 | [`src/view/picture.js`](src/view/picture.js) | Paints the flat picture |
+| [`src/view/sheet.js`](src/view/sheet.js) | The reading panel |
 | [`src/view/scene/theater.js`](src/view/scene/theater.js) | The leg on stage |
 | [`src/view/scene/tissue.js`](src/view/scene/tissue.js) | How bone, muscle, cartilage and skin look |
 | [`src/view/scene/props.js`](src/view/scene/props.js) | Grafts, stitches, screws, braces |

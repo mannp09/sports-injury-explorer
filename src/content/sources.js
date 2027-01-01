@@ -5,6 +5,7 @@ const aaos = (path, title) => ({ title, by: 'American Academy of Orthopaedic Sur
 const paper = (doi, title, by, read = 'abstract') => ({ title, by, url: `https://doi.org/${doi}`, read });
 const afp = (path, title, by) => ({ title, by: `${by}, Am Fam Physician, ${path.slice(0, 4)}`, url: `https://www.aafp.org/pubs/afp/issues/${path}.html`, read: 'page' });
 const plus = (path, title) => ({ title, by: 'MedlinePlus, National Library Of Medicine', url: `https://medlineplus.gov/ency/${path}.htm`, read: 'page' });
+const film = (path, title) => ({ title: `Clinical Preceptor Reference Guide: ${title}`, by: 'Allen, University Of Missouri', url: `https://umsystem.pressbooks.pub/proceduresrev/chapter/${path}/`, read: 'page' });
 const book = (path, title) => ({ title, by: 'OpenStax, Anatomy And Physiology 2e', url: `https://openstax.org/books/anatomy-and-physiology-2e/pages/${path}`, read: 'page' });
 
 export const SOURCES = {
@@ -170,4 +171,30 @@ export const SOURCES = {
   pollock2016: paper('10.1136/bjsports-2015-094657', 'Time to return to full training is delayed and recurrence rate is higher in intratendinous acute hamstring injury', 'Pollock and others, Br J Sports Med, 2016'),
   fredericson1995: paper('10.1177/036354659502300418', 'Tibial stress reaction in runners: correlation with a new magnetic resonance imaging grading system', 'Fredericson and others, Am J Sports Med, 1995'),
   galbraith2009: paper('10.1007/s12178-009-9055-6', 'Medial tibial stress syndrome: conservative treatment options', 'Galbraith and Lavallee, Curr Rev Musculoskelet Med, 2009'),
+
+  // Standard Views: what makes a good picture, and the numbers that are measured on it.
+  filmKnee: film('knee-patella', 'Knee And Patella'),
+  filmAnkle: film('ankle', 'Ankle'),
+  filmFoot: film('foot', 'Foot'),
+  folkman2024: paper('10.7759/cureus.59292', 'Torsional deformity significantly impacts lateral ankle radiographic imaging parameters', 'Folkman and others, Cureus, 2024', 'full text'),
+  skinner2023: { title: 'Segond Fracture', by: 'Skinner and others, StatPearls, 2023', url: 'https://pubmed.ncbi.nlm.nih.gov/32491742/', read: 'abstract' },
+  kohn2016: paper('10.1007/s11999-016-4732-4', 'Classifications in brief: Kellgren-Lawrence classification of osteoarthritis', 'Kohn and others, Clin Orthop Relat Res, 2016', 'full text'),
+  laprade2008: paper('10.2106/JBJS.G.00979', 'The reproducibility and repeatability of varus stress radiographs in the assessment of fibular collateral ligament and posterolateral knee injuries', 'LaPrade and others, J Bone Joint Surg Am, 2008'),
+  rodriguez2008: paper('10.2214/AJR.07.2921', 'MRI appearance of posterior cruciate ligament tears', 'Rodriguez and others, AJR Am J Roentgenol, 2008'),
+  crues1987: paper('10.1148/radiology.164.2.3602385', 'Meniscal tears of the knee: accuracy of MR imaging', 'Crues and others, Radiology, 1987'),
+  costa2004: paper('10.2214/ajr.183.1.1830017', 'Medial meniscus extrusion on knee MRI: is extent associated with severity of degeneration or type of tear?', 'Costa and others, AJR Am J Roentgenol, 2004'),
+  lorbach2008: paper('10.1007/s00167-007-0455-0', 'The influence of the lower patellar pole in the pathogenesis of chronic patellar tendinopathy', 'Lorbach and others, Knee Surg Sports Traumatol Arthrosc, 2008'),
+  pandit2011: paper('10.1007/s00264-011-1240-8', 'Magnetic resonance imaging assessment of tibial tuberosity-trochlear groove distance: normal values for males and females', 'Pandit and others, Int Orthop, 2011'),
+  shah2012: paper('10.3113/FAI.2012.0870', 'Radiographic evaluation of the normal distal tibiofibular syndesmosis', 'Shah and others, Foot Ankle Int, 2012'),
+  chun2019: paper('10.3390/jcm8070968', 'Diagnostic accuracy of radiologic methods for ankle syndesmosis injury: a systematic review and meta-analysis', 'Chun and others, J Clin Med, 2019'),
+  willmott2012: paper('10.1016/j.fas.2011.10.005', 'Böhler’s angle: what is normal in the uninjured British population?', 'Willmott and others, Foot Ankle Surg, 2012'),
+  ma2019: paper('10.1111/os.12560', 'Natural value of Böhler’s angle in normal Chinese population', 'Ma and others, Orthop Surg, 2019'),
+  knight2006: paper('10.1016/j.ajem.2005.12.013', 'Boehler’s angle and the critical angle of Gissane are of limited use in diagnosing calcaneus fractures in the ED', 'Knight and others, Am J Emerg Med, 2006'),
+  tan2020: paper('10.1055/s-0039-1688563', 'The difference between computed tomography and magnetic resonance imaging measurements of tibial tubercle-trochlear groove distance: a systematic review and meta-analysis', 'Tan and others, J Knee Surg, 2020'),
+  boyce2015: paper('10.5435/JAAOS-D-14-00349', 'Acute management of traumatic knee dislocations for the generalist', 'Boyce and others, J Am Acad Orthop Surg, 2015'),
+  fandino2026: paper('10.1007/s10140-026-02501-2', 'Occult fractures of the tibial plateau: 3D augmented X-ray pilot study', 'Fandiño and others, Emerg Radiol, 2026'),
+  lau2017: paper('10.1136/emermed-2015-205317', 'Lisfranc fracture dislocation: a review of a commonly missed injury of the midfoot', 'Lau and others, Emerg Med J, 2017'),
+  lee2011: paper('10.1177/0363546511414856', 'The plantar gap: another prognostic factor for fifth metatarsal stress fracture', 'Lee and others, Am J Sports Med, 2011'),
+  haims2000: paper('10.1007/s002560000273', 'MR imaging of the Achilles tendon: overlap of findings in symptomatic and asymptomatic individuals', 'Haims and others, Skeletal Radiol, 2000'),
+  kijowski2012: paper('10.2214/AJR.11.6826', 'Validation of MRI classification system for tibial stress injuries', 'Kijowski and others, AJR Am J Roentgenol, 2012'),
 };

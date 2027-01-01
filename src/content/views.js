@@ -9,7 +9,11 @@ export const REGIONS = [
 ];
 export const VIEWS = REGIONS.flatMap(({ id, views }) => views.map((view) => ({ ...view, region: id })));
 
+/** A row of the measure table as one sentence with its sources. */
+const rowLine = ({ name, normal, alarm, from }) => [`${name}. Normal: ${normal}. Matters: ${alarm}.`, ...from];
+
 /** Every medical line of a view, for the page to cite and the tests to check. */
-export const linesOfView = ({ find, states, what, hook, use, how, order, check, change, flags }) => [
-  ...find.map((f) => f.say), ...states.flatMap((s) => (s.say ? [s.say] : [])), ...what, hook, ...use, ...how, ...order, ...check, ...change, ...flags,
+export const linesOfView = ({ find, states, shows, hook, take, when, read, measure, write, flags, next }) => [
+  ...find.map((f) => f.say), ...states.flatMap((s) => (s.say ? [s.say] : [])),
+  ...shows, hook, ...take, ...when, ...read.map((r) => r.say), ...measure.map(rowLine), write.normal, write.finding, ...flags, ...next,
 ];

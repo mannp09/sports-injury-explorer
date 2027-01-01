@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="styles/page.css">
   <link rel="stylesheet" href="styles/bench.css">
   <link rel="stylesheet" href="styles/scan.css">
+  <link rel="stylesheet" href="styles/sheet.css">
   <link rel="modulepreload" href="src/main.js">
   <link rel="modulepreload" href="src/view/app.js">
   <link rel="modulepreload" href="src/content/injuries.js">
@@ -178,9 +179,9 @@
     <section class="page" id="views" aria-labelledby="views-title">
       <div class="head">
         <h2 id="views-title">Standard Views</h2>
-        <p class="lede">The X-rays and MRI slices a sports doctor asks for. See where each one cuts the leg, and what that cut looks like.</p>
+        <p class="lede">The X-rays and MRI slices a sports doctor asks for. Each one with what to look at, what to measure and how it is written up.</p>
       </div>
-      <div class="content">
+      <div class="station">
         <div class="scan-bar" id="scan-bar">
           <div class="seg" id="scan-groups" role="group" aria-label="Part of the leg"></div>
           <div class="scan-step">
@@ -189,38 +190,49 @@
             <button class="round" id="scan-next" type="button" aria-label="Next view"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg></button>
           </div>
         </div>
-        <div class="scan-row" id="scan-row"><div class="scan-views" id="scan-views" role="group" aria-label="View"></div></div>
-        <div class="scan-line" id="scan-line">
-          <p class="scan-title"><b id="scan-name"></b><span id="scan-sides"></span></p>
-          <div class="seg" id="scan-level" role="group" aria-label="Who is reading"></div>
-        </div>
+        <div class="reel" id="scan-views" role="group" aria-label="View"></div>
 
-        <div class="scan">
-          <div class="scan-pane">
-            <div class="scan-box">
-              <canvas id="scan-solid" tabindex="0" role="img" aria-label="The leg in 3D with the slice or the X-ray beam in it. Drag sideways or use the arrow keys to turn it."></canvas>
-              <p class="scan-note" id="scan-note" role="status">Loading the leg</p>
+        <div class="desk">
+          <div class="scan" id="scan">
+            <div class="scan-pane">
+              <div class="scan-box">
+                <canvas id="scan-solid" tabindex="0" role="img" aria-label="The leg in 3D with the slice or the X-ray beam in it. Drag sideways or use the arrow keys to turn it."></canvas>
+                <p class="scan-note" id="scan-note" role="status">Loading the leg</p>
+              </div>
+              <div class="scan-tools"><div class="seg" id="scan-cut" role="group" aria-label="The leg"></div><p class="scan-key" aria-hidden="true"><span id="scan-key-left"></span><span id="scan-key-right"></span></p></div>
             </div>
-            <div class="scan-tools"><div class="seg" id="scan-cut" role="group" aria-label="The leg"></div><p class="scan-key" aria-hidden="true"><span id="scan-key-left"></span><span id="scan-key-right"></span></p></div>
-          </div>
-          <div class="scan-pane">
-            <div class="scan-box" id="scan-box">
-              <canvas id="scan-flat" role="img" aria-label="The picture of that slice"></canvas>
-              <canvas id="scan-over" aria-hidden="true"></canvas>
-            </div>
-            <div class="scan-tools">
-              <div class="seg" id="scan-look" role="group" aria-label="The picture"></div>
-              <button class="pill" id="scan-labels" type="button" aria-pressed="true">Labels</button>
+            <div class="scan-pane">
+              <div class="scan-box" id="scan-box">
+                <canvas id="scan-flat" role="img" aria-label="The picture of that slice"></canvas>
+                <canvas id="scan-over" aria-hidden="true"></canvas>
+              </div>
+              <div class="scan-tools">
+                <div class="seg" id="scan-look" role="group" aria-label="The picture"></div>
+                <button class="pill" id="scan-labels" type="button" aria-pressed="true">Labels</button>
+              </div>
             </div>
           </div>
+          <div class="scan-under">
+            <div class="scan-moves">
+              <div class="seg" id="scan-states" role="group" aria-label="Healthy or injured"></div>
+              <label class="slide" id="scan-slide"><span>Move The Slice <output id="scan-by-out"></output></span><input type="range" id="scan-by" min="-10" max="10" step="1" value="0" aria-label="Move the slice"></label>
+            </div>
+            <p class="scan-says" id="scan-says" role="status"></p>
+            <div class="scan-see" id="scan-see" role="group" aria-label="Structures in this view"></div>
+            <section class="scan-exam" id="scan-exam" aria-labelledby="scan-exam-title">
+              <div class="scan-hand"><h3 id="scan-exam-title">Test It By Hand</h3><div class="scan-tests" id="scan-tests" role="group" aria-labelledby="scan-exam-title"></div></div>
+              <div class="scan-told" id="scan-told" aria-live="polite"></div>
+            </section>
+          </div>
+          <aside class="sheet" aria-label="About this view">
+            <header class="sheet-head"><h3 id="scan-name"></h3><p id="scan-sides"></p></header>
+            <div class="seg reads" id="sheet-tabs" role="tablist" aria-label="About this view"></div>
+            <div class="sheet-body" id="sheet-body" role="tabpanel" tabindex="0"></div>
+          </aside>
         </div>
-        <p class="scan-says" id="scan-says" role="status"></p>
-
-        <div class="scan-under">
-          <section class="card scan-find">
-            <h3>Find These</h3>
-            <div class="scan-see" id="scan-see"></div>
-          </section>
+        <p class="note">The orange edge is the left of the picture and the blue edge is the right, in both. The picture is worked out from this leg, not taken of a patient. Real ones vary and are harder to read. For learning only, not medical advice.</p>
+      </div>
+    </section>
           <div class="scan-moves">
             <div class="seg" id="scan-states" role="group" aria-label="Healthy or injured"></div>
             <label class="slide" id="scan-slide"><span>Move The Slice <output id="scan-by-out"></output></span><input type="range" id="scan-by" min="-10" max="10" step="1" value="0" aria-label="Move the slice"></label>

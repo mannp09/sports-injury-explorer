@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import { VIEWS } from '../src/content/views.js';
 import { EXAMS, examPose } from '../src/content/exams.js';
 import { INJURIES } from '../src/content/injuries.js';
+import { SOURCES } from '../src/content/sources.js';
 import { PLANES, posedLeg } from '../src/core/planes.js';
 import { REST } from '../src/core/pose.js';
 import { HALF, Scanner, expose, spotAt, spotOf, under } from '../src/core/scanner.js';
@@ -37,6 +38,41 @@ test('there are 18 standard views, each with its own plane, and they reach every
   }
   for (const id of injuries) assert.ok(reached.has(id), `${id} has no view`);
   for (const id of Object.keys(EXAMS)) assert.ok(VIEWS.some((v) => v.tests.includes(id)), `${id} is never offered`);
+});
+
+test('every view has one reading, in the same shape', () => {
+  const line = (l, name) => assert.ok(Array.isArray(l) && typeof l[0] === 'string' && l.length > 1, name);
+  const list = (l, name, most) => { assert.ok(Array.isArray(l) && l.length >= 1 && l.length <= most, name); for (const x of l) line(x, name); };
+  for (const v of VIEWS) {
+    for (const old of ['what', 'use', 'how', 'order', 'check', 'change']) assert.ok(!(old in v), `${v.id} still has ${old}`);
+    list(v.shows, `${v.id} shows`, 2);
+    for (const key of ['take', 'when', 'flags', 'next']) list(v[key], `${v.id} ${key}`, 3);
+    for (const [name, l] of [['hook', v.hook], ['normal', v.write.normal], ['finding', v.write.finding]]) line(l, `${v.id} ${name}`);
+    assert.deepEqual(Object.keys(v.write), ['normal', 'finding'], v.id);
+  }
+});
+
+test('each reading step asks a question and lights up a real label', () => {
+  for (const v of VIEWS) {
+    assert.ok(v.read.length >= 3 && v.read.length <= 6, v.id);
+    const labels = v.find.map((f) => f.id ?? f.short);
+    for (const { find, say } of v.read) {
+      assert.ok(find === null || labels.includes(find), `${v.id} points at ${find}`);
+      assert.match(say[0], /^[A-Z][^:?.]*: [^?]+\?/, `${v.id} ${say[0]}`);
+    }
+    assert.ok(v.read.some((r) => r.find), v.id);
+  }
+});
+
+test('each measurement has a normal value, one that matters, and a source', () => {
+  for (const v of VIEWS) {
+    assert.ok(v.measure.length >= 1 && v.measure.length <= 4, v.id);
+    for (const row of v.measure) {
+      assert.deepEqual(Object.keys(row), ['name', 'normal', 'alarm', 'from'], `${v.id} ${row.name}`);
+      for (const key of ['name', 'normal', 'alarm']) assert.ok(row[key] && !/\.$/.test(row[key]), `${v.id} ${row.name} ${key}`);
+      assert.ok(row.from.length >= 1 && row.from.every((id) => SOURCES[id]), `${v.id} ${row.name}`);
+    }
+  }
 });
 
 test('every part a view lists is really in its picture, and its label points at it', () => {
